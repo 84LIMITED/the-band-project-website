@@ -3,6 +3,7 @@ import path from 'path'
 import { getShowById } from '../../lib/aws'
 import { buildLocalGoogleCalendarUrl } from '../../lib/calendar'
 import { EMAIL_LOGO_URL, emailHeaderHtml } from '../../lib/email-header'
+import { emailDocument } from '../../lib/email-layout'
 import { SITE_ORIGIN, SPONSOR } from '../../lib/newsletter-config'
 import { calendarBlockHtml, calendarBlockText } from './calendar'
 
@@ -160,9 +161,8 @@ export async function renderIssue(
   const sponsorLogoUrl = options.preview
     ? `../public${SPONSOR.logoPath}`
     : `${SITE_ORIGIN}${SPONSOR.logoPath}`
+  const subject = `${options.subjectPrefix || ''}${issue.subject}`
   const fields = {
-    subject: `${options.subjectPrefix || ''}${issue.subject}`,
-    preheader: issue.preheader,
     headline: issue.headline,
     intro: issue.intro,
     buttonText: issue.buttonText,
@@ -173,7 +173,7 @@ export async function renderIssue(
     detailsButtonMargin: calendar.html ? '28px auto 16px auto' : '28px auto',
   }
 
-  const html = fill(
+  const body = fill(
     fillShows(htmlTemplate, issue.shows, true)
       .replaceAll('{{emailHeader}}', emailHeaderHtml(logoUrl))
       .replaceAll('{{calendarBlock}}', calendar.html)
@@ -181,6 +181,7 @@ export async function renderIssue(
     fields,
     true
   )
+  const html = emailDocument({ title: subject, preheader: issue.preheader, body })
   const text = fill(
     fillShows(textTemplate, issue.shows, false)
       .replaceAll('{{calendarText}}', calendar.text)
@@ -189,5 +190,5 @@ export async function renderIssue(
     false
   ).replace(/\n{3,}/g, '\n\n')
 
-  return { subject: fields.subject, html, text }
+  return { subject, html, text }
 }
