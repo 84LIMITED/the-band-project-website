@@ -2,10 +2,10 @@ import { readFileSync, readdirSync, statSync } from 'fs'
 import path from 'path'
 import { getShowById } from '../../lib/aws'
 import { buildLocalGoogleCalendarUrl } from '../../lib/calendar'
-import { EMAIL_LOGO_URL, emailHeaderHtml } from '../../lib/email-header'
+import { emailHeaderHtml } from '../../lib/email-header'
 import { emailDocument } from '../../lib/email-layout'
 import { showBlockHtml, sponsorBlockHtml, sponsorBlockText } from '../../lib/email-blocks'
-import { SITE_ORIGIN, SPONSOR } from '../../lib/newsletter-config'
+import { SPONSOR, siteUrl } from '../../lib/newsletter-config'
 import { calendarBlockHtml, calendarBlockText } from './calendar'
 
 export interface NewsletterShow {
@@ -104,9 +104,7 @@ function fill(template: string, values: Record<string, string>, escape: boolean)
 }
 
 function calendarOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim().replace(/\/$/, '')
-  if (configured && /^https:\/\//i.test(configured)) return configured
-  return SITE_ORIGIN
+  return siteUrl()
 }
 
 function showsBlock(shows: NewsletterShow[]): string {
@@ -150,12 +148,7 @@ export async function renderIssue(
   const textTemplate = readFileSync(path.join(process.cwd(), 'emails', 'newsletter.txt'), 'utf8')
   const calendar = await calendarPieces(issue)
   const sponsorOn = issue.sponsor === true
-  const logoUrl = options.preview
-    ? '../public/images/email/the-band-project-logo-email.png'
-    : EMAIL_LOGO_URL
-  const sponsorLogoUrl = options.preview
-    ? `../public${SPONSOR.logoPath}`
-    : `${SITE_ORIGIN}${SPONSOR.logoPath}`
+  const sponsorLogoUrl = `${siteUrl()}${SPONSOR.logoPath}`
   const subject = `${options.subjectPrefix || ''}${issue.subject}`
   const fields = {
     headline: issue.headline,
@@ -170,7 +163,7 @@ export async function renderIssue(
 
   const body = fill(
     htmlTemplate
-      .replaceAll('{{emailHeader}}', emailHeaderHtml(logoUrl))
+      .replaceAll('{{emailHeader}}', emailHeaderHtml())
       .replaceAll('{{showsBlock}}', showsBlock(issue.shows))
       .replaceAll('{{calendarBlock}}', calendar.html)
       .replaceAll('{{sponsorBlock}}', sponsorOn ? sponsorBlockHtml(sponsorLogoUrl) : ''),

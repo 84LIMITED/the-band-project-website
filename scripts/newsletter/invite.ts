@@ -4,7 +4,13 @@ import readline from 'readline'
 import { getNextShow } from '../../lib/aws'
 import { sendEmail, unsubscribeApiUrl } from '../../lib/email'
 import { INVITE_SUBJECT, inviteQueryUrl, renderInvite } from '../../lib/invite-email'
-import { fromEmailAddress, postalAddressIsSet, siteBaseUrl } from '../../lib/newsletter-config'
+import {
+  applyNewsletterScriptDefaults,
+  assertLiveSiteUrl,
+  fromEmailAddress,
+  postalAddressIsSet,
+  siteUrl,
+} from '../../lib/newsletter-config'
 import type { Show } from '../../lib/schema'
 import {
   claimInvite,
@@ -207,6 +213,9 @@ async function main(): Promise<void> {
     return
   }
 
+  applyNewsletterScriptDefaults()
+  if (wantsTest || send) assertLiveSiteUrl()
+
   if (wantsTest) {
     if (!testAddress) {
       console.error('Pass an address: npm run newsletter:invite -- --test you@example.com')
@@ -284,7 +293,7 @@ async function main(): Promise<void> {
   if (dryRun) {
     console.log('Dry run: no email sent and no records updated.')
     for (const person of wave.slice(0, 3)) {
-      const url = `${siteBaseUrl()}/newsletter/confirm?e=${encodeURIComponent(person.email)}&t=<redacted>`
+      const url = `${siteUrl()}/newsletter/confirm?e=${encodeURIComponent(person.email)}&t=<redacted>`
       console.log(`${person.email} ${url}`)
     }
     return

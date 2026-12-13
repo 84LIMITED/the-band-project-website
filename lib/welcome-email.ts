@@ -10,11 +10,10 @@ import {
   BAND_SIGN_OFF,
   EMAIL_FREQUENCY_TEXT,
   POSTAL_ADDRESS,
-  SITE_ORIGIN,
   SPONSOR,
   TAGLINE,
   fromEmailAddress,
-  siteBaseUrl,
+  siteUrl,
 } from '@/lib/newsletter-config'
 import { formatShowDate } from '@/lib/show-line'
 import type { Show } from '@/lib/schema'
@@ -67,8 +66,8 @@ function nextPieces(show: Show | null): { html: string; text: string } {
   const doorsLine = show.doors ? `Doors open ${show.doors}` : ''
   const showTime = show.time ? `Show ${show.time}` : ''
   const details = show.address || [show.city, show.state].filter(Boolean).join(', ')
-  const showsUrl = `${siteBaseUrl()}/shows`
-  const icsUrl = `${siteBaseUrl()}/calendar/${encodeURIComponent(show.id)}.ics`
+  const showsUrl = `${siteUrl()}/shows`
+  const icsUrl = `${siteUrl()}/calendar/${encodeURIComponent(show.id)}.ics`
   const googleUrl = buildLocalGoogleCalendarUrl(show)
   const rows = [
     emailRow(
@@ -112,7 +111,7 @@ export async function renderWelcome(options: {
 }): Promise<{ subject: string; html: string; text: string }> {
   const unsubscribeUrl = unsubscribePageUrl(options.email, options.unsubscribeToken)
   const next = nextPieces(options.show)
-  const logoUrl = `${SITE_ORIGIN}${SPONSOR.logoPath}`
+  const logoUrl = `${siteUrl()}${SPONSOR.logoPath}`
   const fields = {
     frequency: escapeHtml(EMAIL_FREQUENCY_TEXT),
     signOff: escapeHtml(BAND_SIGN_OFF),

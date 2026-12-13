@@ -4,10 +4,9 @@ import { emailDocument } from '@/lib/email-layout'
 import {
   BAND_SIGN_OFF,
   EMAIL_FREQUENCY_TEXT,
-  LOGO_URL,
   POSTAL_ADDRESS,
   TAGLINE,
-  siteBaseUrl,
+  siteUrl,
 } from '@/lib/newsletter-config'
 import { formatPsShow } from '@/lib/show-line'
 import type { Show } from '@/lib/schema'
@@ -30,7 +29,7 @@ function escapeHtml(value: string): string {
 }
 
 export function inviteQueryUrl(pathname: string, email: string, token: string): string {
-  return `${siteBaseUrl()}${pathname}?e=${encodeURIComponent(email)}&t=${encodeURIComponent(token)}`
+  return `${siteUrl()}${pathname}?e=${encodeURIComponent(email)}&t=${encodeURIComponent(token)}`
 }
 
 function fill(template: string, values: Record<string, string>): string {
@@ -40,7 +39,7 @@ function fill(template: string, values: Record<string, string>): string {
 function psPieces(show: Show | null): { html: string; text: string } {
   const line = show ? formatPsShow(show) : null
   if (!line) return { html: '', text: '' }
-  const showsUrl = `${siteBaseUrl()}/shows`
+  const showsUrl = `${siteUrl()}/shows`
   const html = `<tr>
           <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:1.6;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">
             <p align="center" style="margin:0 0 8px 0;color:#FFFFFF;background-color:#000000;text-align:center;">P.S. Hope you'll join us on ${escapeHtml(line)}</p>
@@ -60,7 +59,8 @@ export function renderInvite(options: {
   const unsubscribeUrl = inviteQueryUrl('/unsubscribe', options.email, options.unsubscribeToken)
   const ps = psPieces(options.show)
   const fields = {
-    logoUrl: escapeHtml(LOGO_URL),
+    logoUrl: escapeHtml(`${siteUrl()}/images/the-band-project-logo.png`),
+    homeUrl: escapeHtml(`${siteUrl()}/`),
     tagline: escapeHtml(TAGLINE),
     frequency: escapeHtml(EMAIL_FREQUENCY_TEXT),
     confirmUrl: escapeHtml(confirmUrl),
@@ -75,7 +75,8 @@ export function renderInvite(options: {
     ...fields,
     confirmUrl,
     unsubscribeUrl,
-    logoUrl: LOGO_URL,
+    logoUrl: `${siteUrl()}/images/the-band-project-logo.png`,
+    homeUrl: `${siteUrl()}/`,
     tagline: TAGLINE,
     frequency: EMAIL_FREQUENCY_TEXT,
     signOff: BAND_SIGN_OFF,

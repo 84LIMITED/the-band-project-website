@@ -63,11 +63,42 @@ export function fromEmailAddress(): string | null {
   return value || null
 }
 
+/**
+ * SITE_URL. Reads NEXT_PUBLIC_BASE_URL at call time so a CLI script can load
+ * .env first. When that variable is unset, emails use the live site, never localhost.
+ */
+export function siteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim().replace(/\/$/, '')
+  return configured || SITE_ORIGIN
+}
+
 export function siteBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim()
-  return (configured || 'http://localhost:3000').replace(/\/$/, '')
+  return siteUrl()
 }
 
 export function awsRegion(): string {
   return process.env.AMPLIFY_REGION?.trim() || process.env.AWS_REGION?.trim() || 'us-east-1'
+}
+
+/** Defaults for newsletter CLI scripts on a machine with AWS credentials and no Amplify env. */
+export function applyNewsletterScriptDefaults(): void {
+  const fill = (key: string, value: string) => {
+    if (!process.env[key]?.trim()) process.env[key] = value
+  }
+  fill('NEWSLETTER_FROM_EMAIL', 'news@thebandproject.live')
+  fill('CONTACT_EMAIL', 'book@thebandproject.live')
+  fill('SUBSCRIBERS_TABLE', 'band-project-subscribers')
+  fill('SHOWS_TABLE', 'the-band-project-shows')
+  fill('MESSAGES_TABLE', 'the-band-project-messages')
+  if (!process.env.AMPLIFY_REGION?.trim() && !process.env.AWS_REGION?.trim()) {
+    process.env.AWS_REGION = 'us-east-1'
+  }
+}
+
+export function assertLiveSiteUrl(): void {
+  const url = siteUrl()
+  if (url.includes('localhost') || url.includes('127.0.0.1')) {
+    console.error('SITE_URL must be https://thebandproject.live for real sends.')
+    process.exit(1)
+  }
 }

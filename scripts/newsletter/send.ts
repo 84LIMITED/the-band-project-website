@@ -6,10 +6,12 @@ import { existsSync, readFileSync } from 'fs'
 import { sendEmail, unsubscribeApiUrl, unsubscribePageUrl } from '../../lib/email'
 import {
   CONFIGURATION_SET,
+  applyNewsletterScriptDefaults,
+  assertLiveSiteUrl,
   fromEmailAddress,
   postalAddressIsSet,
   POSTAL_ADDRESS,
-  siteBaseUrl,
+  siteUrl,
 } from '../../lib/newsletter-config'
 import { listActive, markSent, type Subscriber } from '../../lib/subscribers'
 import { latestIssuePath, loadIssue, renderIssue, type NewsletterIssue } from './render'
@@ -134,6 +136,9 @@ async function main(): Promise<void> {
     return
   }
 
+  applyNewsletterScriptDefaults()
+  assertLiveSiteUrl()
+
   if (testAddress) {
     if (!fromEmailAddress()) {
       console.error('Set NEWSLETTER_FROM_EMAIL before sending a test.')
@@ -210,7 +215,7 @@ async function main(): Promise<void> {
   )
   console.log(`Summary: sent ${sent.length}, skipped ${skipped}, failed ${failed.length}`)
   console.log(`Configuration set: ${CONFIGURATION_SET}`)
-  console.log(`Links use ${siteBaseUrl()}`)
+  console.log(`Links use ${siteUrl()}`)
 }
 
 async function deliver(issue: NewsletterIssue, subscriber: Subscriber): Promise<void> {
