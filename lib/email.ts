@@ -1,8 +1,8 @@
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
+import { emailHeaderHtml } from '@/lib/email-header'
 import {
   CONFIGURATION_SET,
   FROM_NAME,
-  LOGO_URL,
   awsRegion,
   fromEmailAddress,
   replyToAddress,
@@ -70,11 +70,7 @@ function confirmationHtml(confirmUrl: string, unsubscribeUrl: string): string {
   <tr>
     <td align="center" bgcolor="#000000" style="padding:32px 16px;background-color:#000000;color:#FFFFFF;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="width:100%;max-width:600px;background-color:#000000;color:#FFFFFF;">
-        <tr>
-          <td align="center" bgcolor="#000000" style="padding:0 0 24px 0;background-color:#000000;color:#FFFFFF;">
-            <img src="${LOGO_URL}" width="96" height="96" alt="The Band Project" style="display:block;border:0;outline:none;text-decoration:none;width:96px;height:96px;background-color:#000000;">
-          </td>
-        </tr>
+        ${emailHeaderHtml()}
         <tr>
           <td bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:28px;line-height:1.3;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0;">Confirm your email</td>
         </tr>

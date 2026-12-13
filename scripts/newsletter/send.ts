@@ -84,11 +84,12 @@ function ask(prompt: string): Promise<string> {
   })
 }
 
-function renderedFor(issue: NewsletterIssue, email: string, token: string, subjectPrefix = '') {
+function renderedFor(issue: NewsletterIssue, email: string, token: string, subjectPrefix = '', preview = false) {
   return renderIssue(issue, {
     unsubscribeUrl: unsubscribePageUrl(email, token),
     postalAddress: POSTAL_ADDRESS,
     subjectPrefix,
+    preview,
   })
 }
 
@@ -122,7 +123,7 @@ async function main(): Promise<void> {
   console.log(`Issue ${issue.id} (${issuePath})`)
 
   if (preview) {
-    const rendered = renderedFor(issue, 'preview@example.com', 'preview-token')
+    const rendered = await renderedFor(issue, 'preview@example.com', 'preview-token', '', true)
     const previewPath = path.join(process.cwd(), 'newsletters', 'preview.html')
     mkdirSync(path.dirname(previewPath), { recursive: true })
     writeFileSync(previewPath, rendered.html)
@@ -140,7 +141,7 @@ async function main(): Promise<void> {
     }
     const addresses = testAddress.split(',').map((item) => item.trim()).filter(Boolean)
     for (const address of addresses) {
-      const rendered = renderedFor(issue, address, 'test-token', '[TEST] ')
+      const rendered = await renderedFor(issue, address, 'test-token', '[TEST] ')
       await sendWithRetry(() =>
         sendEmail({
           to: address,
@@ -213,7 +214,7 @@ async function main(): Promise<void> {
 }
 
 async function deliver(issue: NewsletterIssue, subscriber: Subscriber): Promise<void> {
-  const rendered = renderedFor(issue, subscriber.email, subscriber.unsubscribeToken)
+  const rendered = await renderedFor(issue, subscriber.email, subscriber.unsubscribeToken)
   await sendWithRetry(() =>
     sendEmail({
       to: subscriber.email,

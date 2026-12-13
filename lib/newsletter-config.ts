@@ -31,6 +31,14 @@ export const CONFIGURATION_SET = 'band-project-newsletter'
 
 export const LOGO_URL = 'https://thebandproject.live/images/the-band-project-logo.png'
 
+export const SPONSOR = {
+  name: 'ImageTEK Signs',
+  url: 'https://www.imageteksigns.com/',
+  logoPath: '/images/sponsors/imagetek-signs-white.png',
+  logoWidth: 140,
+  thanks: 'Thanks to our friends at ImageTEK Signs for their support of The Band Project.',
+}
+
 export function postalAddressIsSet(): boolean {
   const value = POSTAL_ADDRESS.trim()
   return value.length > 0 && !value.toUpperCase().includes('TODO')

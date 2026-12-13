@@ -1,13 +1,10 @@
 import { readFileSync, readdirSync, statSync } from 'fs'
 import path from 'path'
-import {
-  calendarBlockHtml,
-  calendarBlockText,
-  calendarIsComplete,
-  type NewsletterCalendar,
-} from './calendar'
-
-export type { NewsletterCalendar }
+import { getShowById } from '../../lib/aws'
+import { buildLocalGoogleCalendarUrl } from '../../lib/calendar'
+import { EMAIL_LOGO_URL, emailHeaderHtml } from '../../lib/email-header'
+import { SITE_ORIGIN, SPONSOR } from '../../lib/newsletter-config'
+import { calendarBlockHtml, calendarBlockText } from './calendar'
 
 export interface NewsletterShow {
   title: string
@@ -15,7 +12,9 @@ export interface NewsletterShow {
   time: string
   location: string
   details: string
-  calendar?: NewsletterCalendar
+  showId?: string
+  doorsLine?: string
+  showTime?: string
 }
 
 export interface NewsletterIssue {
@@ -28,7 +27,7 @@ export interface NewsletterIssue {
   buttonText: string
   buttonUrl: string
   closing: string
-  calendarButtonText?: string
+  sponsor?: boolean
 }
 
 const ISSUE_DIR = path.join(process.cwd(), 'newsletters', 'issues')
@@ -63,16 +62,35 @@ export function loadIssue(filePath: string): NewsletterIssue {
   return issue
 }
 
+function showFields(show: NewsletterShow): Record<string, string> {
+  const parts = show.time.split(/\s*\|\s*/).map((part) => part.trim()).filter(Boolean)
+  const doorsLine = parts.length > 1 ? parts[0] : ''
+  const showTime = parts.length > 1 ? parts.slice(1).join(' | ') : show.time
+  return {
+    title: show.title,
+    date: show.date,
+    time: show.time,
+    location: show.location,
+    details: show.details,
+    showId: show.showId || '',
+    doorsLine,
+    showTime,
+  }
+}
+
+function fillBlock(block: string, values: Record<string, string>, escape: boolean): string {
+  const withConditionals = block.replace(/\{\{#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_match, key: string, inner: string) => {
+    return values[key] ? fillBlock(inner, values, escape) : ''
+  })
+  return withConditionals.replace(/\{\{(\w+)\}\}/g, (_token, key: string) => {
+    const value = values[key] ?? ''
+    return escape ? escapeHtml(value) : value
+  })
+}
+
 function fillShows(template: string, shows: NewsletterShow[], escape: boolean): string {
   return template.replace(/\{\{#shows\}\}([\s\S]*?)\{\{\/shows\}\}/g, (_match, block: string) => {
-    return shows
-      .map((show) =>
-        block.replace(/\{\{(\w+)\}\}/g, (_token, key: string) => {
-          const value = String((show as unknown as Record<string, string>)[key] ?? '')
-          return escape ? escapeHtml(value) : value
-        })
-      )
-      .join('')
+    return shows.map((show) => fillBlock(block, showFields(show), escape)).join('')
   })
 }
 
@@ -83,22 +101,65 @@ function fill(template: string, values: Record<string, string>, escape: boolean)
   })
 }
 
-function calendarPieces(issue: NewsletterIssue): { html: string; text: string } {
-  const label = issue.calendarButtonText?.trim() || 'Add to Calendar'
-  const shows = issue.shows.filter((show) => calendarIsComplete(show.calendar))
-  return {
-    html: shows.map((show) => calendarBlockHtml(issue.id, show.calendar as NewsletterCalendar, label)).join('\n'),
-    text: shows.map((show) => calendarBlockText(issue.id, show.calendar as NewsletterCalendar, label)).join('\n'),
-  }
+function calendarOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim().replace(/\/$/, '')
+  if (configured && /^https:\/\//i.test(configured)) return configured
+  return SITE_ORIGIN
 }
 
-export function renderIssue(
+function sponsorHtml(logoUrl: string): string {
+  const safeLogoUrl = escapeHtml(logoUrl)
+  const href = escapeHtml(SPONSOR.url)
+  const thanks = escapeHtml(SPONSOR.thanks)
+  const alt = escapeHtml(SPONSOR.name)
+  const width = SPONSOR.logoWidth
+  return `<tr>
+          <td align="center" bgcolor="#000000" style="border-top:1px solid #E5E7EB;padding:0;background-color:#000000;text-align:center;">
+            <p align="center" style="margin:0;padding:28px 0 8px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">${thanks}</p>
+            <a href="${href}" target="_blank" style="text-decoration:none;">
+              <img src="${safeLogoUrl}" width="${width}" alt="${alt}" style="display:block;border:0;width:${width}px;height:auto;margin:0 auto;">
+            </a>
+            <div style="height:28px;line-height:28px;font-size:0;">&nbsp;</div>
+          </td>
+        </tr>`
+}
+
+function sponsorText(): string {
+  return `${SPONSOR.thanks} ${SPONSOR.url}\n`
+}
+
+async function calendarPieces(issue: NewsletterIssue): Promise<{ html: string; text: string }> {
+  const blocks: string[] = []
+  const lines: string[] = []
+  for (const entry of issue.shows) {
+    if (!entry.showId) continue
+    const show = await getShowById(entry.showId)
+    const googleUrl = show ? buildLocalGoogleCalendarUrl(show) : null
+    if (!show || !googleUrl) {
+      console.error(`newsletter: no calendar for show ${entry.showId}`)
+      continue
+    }
+    const icsUrl = `${calendarOrigin()}/calendar/${encodeURIComponent(entry.showId)}.ics`
+    blocks.push(calendarBlockHtml(escapeHtml(icsUrl), escapeHtml(googleUrl)))
+    lines.push(calendarBlockText(icsUrl, googleUrl))
+  }
+  return { html: blocks.join('\n'), text: lines.join('\n') }
+}
+
+export async function renderIssue(
   issue: NewsletterIssue,
-  options: { unsubscribeUrl: string; postalAddress: string; subjectPrefix?: string }
-): { subject: string; html: string; text: string } {
+  options: { unsubscribeUrl: string; postalAddress: string; subjectPrefix?: string; preview?: boolean }
+): Promise<{ subject: string; html: string; text: string }> {
   const htmlTemplate = readFileSync(path.join(process.cwd(), 'emails', 'newsletter.html'), 'utf8')
   const textTemplate = readFileSync(path.join(process.cwd(), 'emails', 'newsletter.txt'), 'utf8')
-  const calendar = calendarPieces(issue)
+  const calendar = await calendarPieces(issue)
+  const sponsorOn = issue.sponsor === true
+  const logoUrl = options.preview
+    ? '../public/images/email/the-band-project-logo-email.png'
+    : EMAIL_LOGO_URL
+  const sponsorLogoUrl = options.preview
+    ? `../public${SPONSOR.logoPath}`
+    : `${SITE_ORIGIN}${SPONSOR.logoPath}`
   const fields = {
     subject: `${options.subjectPrefix || ''}${issue.subject}`,
     preheader: issue.preheader,
@@ -113,12 +174,17 @@ export function renderIssue(
   }
 
   const html = fill(
-    fillShows(htmlTemplate, issue.shows, true).replaceAll('{{calendarBlock}}', calendar.html),
+    fillShows(htmlTemplate, issue.shows, true)
+      .replaceAll('{{emailHeader}}', emailHeaderHtml(logoUrl))
+      .replaceAll('{{calendarBlock}}', calendar.html)
+      .replaceAll('{{sponsorBlock}}', sponsorOn ? sponsorHtml(sponsorLogoUrl) : ''),
     fields,
     true
   )
   const text = fill(
-    fillShows(textTemplate, issue.shows, false).replaceAll('{{calendarText}}', calendar.text),
+    fillShows(textTemplate, issue.shows, false)
+      .replaceAll('{{calendarText}}', calendar.text)
+      .replaceAll('{{sponsorText}}', sponsorOn ? sponsorText() : ''),
     fields,
     false
   ).replace(/\n{3,}/g, '\n\n')

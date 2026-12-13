@@ -3,10 +3,13 @@
 {{intro}}
 
 {{#shows}}
+{{date}}
 {{title}}
-{{date}} · {{time}}
-{{location}}
 {{details}}
+{{#doorsLine}}
+{{doorsLine}}
+{{/doorsLine}}
+{{showTime}}
 
 {{/shows}}
 {{buttonText}}: {{buttonUrl}}
@@ -17,6 +20,7 @@ Button not working? Paste this link into your browser:
 
 {{closing}}
 
+{{sponsorText}}
 ---
 You're getting this because you signed up for show reminders at thebandproject.live.
 {{postalAddress}}

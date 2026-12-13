@@ -4,7 +4,7 @@ const TIME_ZONE = 'America/New_York'
 const SITE_URL = 'https://thebandproject.live'
 const DEFAULT_DURATION_MINUTES = 180
 
-type CalendarShow = Pick<Show, 'id' | 'date' | 'venue' | 'city' | 'state' | 'address' | 'time'>
+type CalendarShow = Pick<Show, 'id' | 'date' | 'venue' | 'city' | 'state' | 'address' | 'time' | 'doors'>
 
 export function hasValidShowDate(show: { date?: string }): boolean {
   if (!show.date || !/^\d{4}-\d{2}-\d{2}$/.test(show.date)) return false
@@ -136,9 +136,32 @@ function locationLine(show: CalendarShow): string {
   return [show.venue, show.city, show.state].filter(Boolean).join(', ')
 }
 
+function displayTime(time: string): string {
+  return time.replace(/\s*[–—]\s*/g, ' - ').trim()
+}
+
 function descriptionText(show: CalendarShow): string {
-  const place = [show.venue, show.city, show.state].filter(Boolean).join(', ')
-  return [`The Band Project at ${place}.`, show.address, SITE_URL].filter(Boolean).join('\n')
+  const time = show.time ? displayTime(show.time) : ''
+  const doors = show.doors?.trim()
+  const sentence =
+    doors && time
+      ? `Doors open ${doors}. Show ${time}.`
+      : time
+        ? `Show ${time}.`
+        : doors
+          ? `Doors open ${doors}.`
+          : ''
+  return [sentence, `${SITE_URL}/shows`].filter(Boolean).join('\n')
+}
+
+export function icsDownloadName(show: Pick<Show, 'date' | 'venue'>): string {
+  const slug = show.venue
+    .normalize('NFKD')
+    .replace(/['’]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${show.date}-${slug || 'show'}.ics`
 }
 
 function escapeIcsText(value: string): string {
@@ -172,28 +195,6 @@ function foldLine(line: string): string {
   }
   if (rest) chunks.push(rest)
   return chunks.map((chunk, index) => (index === 0 ? chunk : ` ${chunk}`)).join('\r\n')
-}
-
-function vtimezone(): string[] {
-  return [
-    'BEGIN:VTIMEZONE',
-    'TZID:America/New_York',
-    'BEGIN:DAYLIGHT',
-    'TZOFFSETFROM:-0500',
-    'TZOFFSETTO:-0400',
-    'TZNAME:EDT',
-    'DTSTART:19700308T020000',
-    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
-    'END:DAYLIGHT',
-    'BEGIN:STANDARD',
-    'TZOFFSETFROM:-0400',
-    'TZOFFSETTO:-0500',
-    'TZNAME:EST',
-    'DTSTART:19701101T020000',
-    'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
-    'END:STANDARD',
-    'END:VTIMEZONE',
-  ]
 }
 
 function isoWithOffset(dateStr: string, hhmm: string): string {
@@ -230,39 +231,44 @@ export function buildIcs(show: CalendarShow): string | null {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//The Band Project//thebandproject.live//EN',
+    'PRODID:-//The Band Project//Shows//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${formatUtcStamp(new Date())}`,
   ]
 
   if (range.allDay) {
     lines.push(
-      'BEGIN:VEVENT',
-      `UID:${uid}`,
-      `DTSTAMP:${formatUtcStamp(new Date())}`,
       `DTSTART;VALUE=DATE:${formatDateStamp(show.date)}`,
-      `DTEND;VALUE=DATE:${formatDateStamp(nextDate(show.date))}`,
-      `SUMMARY:${escapeIcsText(summary)}`,
-      `DESCRIPTION:${escapeIcsText(description)}`,
-      `LOCATION:${escapeIcsText(location)}`,
-      'END:VEVENT',
-      'END:VCALENDAR'
+      `DTEND;VALUE=DATE:${formatDateStamp(nextDate(show.date))}`
     )
   } else {
     lines.push(
-      ...vtimezone(),
-      'BEGIN:VEVENT',
-      `UID:${uid}`,
-      `DTSTAMP:${formatUtcStamp(new Date())}`,
-      `DTSTART;TZID=${TIME_ZONE}:${formatLocalStamp(range.start.date, range.start.time)}`,
-      `DTEND;TZID=${TIME_ZONE}:${formatLocalStamp(range.end.date, range.end.time)}`,
-      `SUMMARY:${escapeIcsText(summary)}`,
-      `DESCRIPTION:${escapeIcsText(description)}`,
-      `LOCATION:${escapeIcsText(location)}`,
-      'END:VEVENT',
-      'END:VCALENDAR'
+      `DTSTART:${formatUtcStamp(zonedLocalToUtc(range.start.date, range.start.time))}`,
+      `DTEND:${formatUtcStamp(zonedLocalToUtc(range.end.date, range.end.time))}`
     )
   }
+
+  lines.push(
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `LOCATION:${escapeIcsText(location)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    `URL:${SITE_URL}/shows`
+  )
+
+  if (!range.allDay) {
+    lines.push(
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${escapeIcsText(`The Band Project tomorrow at ${show.venue}`)}`,
+      'TRIGGER:-P1D',
+      'END:VALARM'
+    )
+  }
+
+  lines.push('END:VEVENT', 'END:VCALENDAR')
 
   return `${lines.map(foldLine).join('\r\n')}\r\n`
 }
@@ -286,11 +292,34 @@ export function buildGoogleCalendarUrl(show: CalendarShow): string | null {
   return `https://calendar.google.com/calendar/render?${params.toString()}`
 }
 
+/** Newsletter link: local New York times plus ctz, not the UTC stamps used above. */
+export function buildLocalGoogleCalendarUrl(show: CalendarShow): string | null {
+  const range = resolveRange(show)
+  if (!range || range.allDay) return null
+
+  const dates = `${formatLocalStamp(range.start.date, range.start.time)}/${formatLocalStamp(range.end.date, range.end.time)}`
+  const query = [
+    ['action', 'TEMPLATE'],
+    ['text', `The Band Project at ${show.venue}`],
+    ['dates', dates],
+    ['ctz', TIME_ZONE],
+    ['location', locationLine(show)],
+    ['details', descriptionText(show)],
+  ]
+    .map(([key, value]) => {
+      const encoded = key === 'action' || key === 'dates' || key === 'ctz' ? value : encodeURIComponent(value)
+      return `${key}=${encoded}`
+    })
+    .join('&')
+
+  return `https://calendar.google.com/calendar/render?${query}`
+}
+
 export function downloadIcs(show: CalendarShow): void {
   const ics = buildIcs(show)
   if (!ics || typeof document === 'undefined') return
 
-  const filename = `the-band-project-${show.date}.ics`
+  const filename = icsDownloadName(show)
   const file = new File([ics], filename, { type: 'text/calendar' })
   const url = URL.createObjectURL(file)
   const anchor = document.createElement('a')
