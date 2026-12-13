@@ -1,5 +1,15 @@
 [
   {
+    "id": "show-1",
+    "date": "2026-01-10",
+    "venue": "Shortways Barn",
+    "city": "Hawthorne",
+    "state": "NJ",
+    "address": "991 Goffle Rd, Hawthorne, NJ 07506",
+    "time": "9:00 PM – 12:00 AM",
+    "isUpcoming": false
+  },
+  {
     "id": "show-2",
     "date": "2026-06-27",
     "venue": "Wyckoff Memorial Field",
@@ -8,7 +18,7 @@
     "address": "195 Woodland Ave, Wyckoff, NJ 07481",
     "time": "6:00 PM – 7:15 PM",
     "doors": "6:00 PM",
-    "isUpcoming": true
+    "isUpcoming": false
   },
   {
     "id": "show-5",
@@ -18,7 +28,7 @@
     "state": "NJ",
     "address": "Dwight D. Eisenhower Middle School, 344 Calvin Court, Wyckoff, NJ 07481",
     "time": "7:00 PM – 9:00 PM",
-    "isUpcoming": true
+    "isUpcoming": false
   },
   {
     "id": "show-4",
@@ -28,7 +38,7 @@
     "state": "NJ",
     "address": "7 Ramapo Valley Rd, Oakland, NJ 07436",
     "time": "8:00 PM – 11:00 PM",
-    "isUpcoming": true
+    "isUpcoming": false
   },
   {
     "id": "show-3",
@@ -38,6 +48,7 @@
     "state": "NJ",
     "address": "991 Goffle Rd, Hawthorne, NJ 07506",
     "time": "9:00 PM – 12:00 AM",
+    "doors": "8:00 PM",
     "isUpcoming": true
   },
   {

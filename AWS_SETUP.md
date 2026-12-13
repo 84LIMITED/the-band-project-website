@@ -14,7 +14,7 @@ This guide walks you through setting up all AWS services required for the websit
 
 ### Shows Table
 
-The live table is `the-band-project-shows`. Partition key: `id` (string). No sort key. The site does not query an index. `lib/aws.ts` runs a paginated `Scan`, then decides upcoming vs past by comparing `date` with today in America/New_York. `isUpcoming` is still stored on new items, and readers ignore it.
+The live table is `the-band-project-shows`. Partition key: `id` (string). No sort key. The site does not query an index. `lib/aws.ts` lists shows with a paginated `Scan`, and `getShowById` uses `GetItem`. Upcoming vs past is `date` compared with today in America/New_York. `isUpcoming` is still stored on new items, and readers ignore it.
 
 Add, list, remove, seed, and export shows with the CLI in the README section **Managing Shows**. Do not edit the site code to add a show.
 

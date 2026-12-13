@@ -1,5 +1,5 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
-import { DynamoDBDocumentClient, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb'
+import { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb'
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses'
 import showsData from '@/content/shows.json'
 import { hasValidShowDate } from '@/lib/calendar'
@@ -32,6 +32,12 @@ const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'book@thebandproject.live'
 function showsTableName(): string | undefined {
   const name = process.env.SHOWS_TABLE?.trim()
   return name || undefined
+}
+
+function logShowsReadFailure(error: unknown): void {
+  const name = error instanceof Error ? error.name : 'Error'
+  const message = error instanceof Error ? error.message : String(error)
+  console.error('shows: DynamoDB read failed', name, message)
 }
 
 function text(value: unknown): string | undefined {
@@ -112,9 +118,7 @@ export async function getAllShows(): Promise<Show[]> {
   try {
     return await readShowsTable(table)
   } catch (error) {
-    const name = error instanceof Error ? error.name : 'Error'
-    const message = error instanceof Error ? error.message : String(error)
-    console.error('shows: DynamoDB read failed', name, message)
+    logShowsReadFailure(error)
     return staticShows()
   }
 }
@@ -126,6 +130,25 @@ export async function getUpcomingShows(): Promise<Show[]> {
 export async function getNextShow(): Promise<Show | null> {
   const upcoming = await getUpcomingShows()
   return upcoming[0] ?? null
+}
+
+export async function getShowById(id: string): Promise<Show | null> {
+  const table = showsTableName()
+  if (!table) return staticShows().find((show) => show.id === id) ?? null
+
+  try {
+    const response = await docClient().send(
+      new GetCommand({
+        TableName: table,
+        Key: { id },
+      })
+    )
+    if (!response.Item) return null
+    return normalizeShow(response.Item)
+  } catch (error) {
+    logShowsReadFailure(error)
+    return staticShows().find((show) => show.id === id) ?? null
+  }
 }
 
 export async function saveContactMessage(message: any): Promise<void> {

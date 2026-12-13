@@ -226,9 +226,9 @@ Configure these in **AWS Amplify Console → App settings → Environment variab
 
 ## Managing Shows
 
-Shows are stored in the DynamoDB table `the-band-project-shows`. A new show is a CLI command. It does not need a code change or a deploy. The home page, `/shows`, `/show-alerts`, and `/llm-summary.json` revalidate every 5 minutes (`revalidate = 300`), so a table change shows up on the live site within about 5 minutes.
+Shows are stored in the DynamoDB table `the-band-project-shows`. A new show is a CLI command. It does not need a code change or a deploy. The home page, `/shows`, `/show-alerts`, and `/llm-summary.json` export `revalidate = 300` and render on each request. A table change shows up on the live site within about 5 minutes, with no deploy.
 
-Amplify publishes the Next.js server build (`.next`, not a static export), so that revalidation runs on the host. `npm run dev` with no AWS variables still reads `content/shows.json` and does not log an error.
+Amplify Hosting keeps a prerendered page until the next deploy, so those routes are dynamic. The server build is `.next`, not a static export. `npm run dev` with no AWS variables still reads `content/shows.json` and does not log an error. If `SHOWS_TABLE` is set and the read throws, the server logs `shows: DynamoDB read failed` with the full error name and message, then serves that JSON file.
 
 Upcoming vs past is the show date compared with today in America/New_York. The stored `isUpcoming` flag is ignored when reading.
 
@@ -253,7 +253,7 @@ npm run shows:remove -- --id 2027-09-18-the-venue
 npm run shows:export
 ```
 
-`npm run shows:seed` loads `content/shows.json` into the table, overwriting items with the same id. Use it for a first-time load or to rebuild the table. The compute role needs `dynamodb:Scan` on the shows table; the policy is in `AWS_SETUP.md`. Mike attaches that policy. This repo does not change IAM.
+`npm run shows:seed` loads `content/shows.json` into the table, overwriting items with the same id. Use it for a first-time load or to rebuild the table. The compute role needs `dynamodb:Scan`, `dynamodb:GetItem`, and `dynamodb:Query` on the shows table. The policy JSON is in `AWS_SETUP.md`. Mike attaches that policy. This repo does not change IAM.
 
 ## Spam Protection
 

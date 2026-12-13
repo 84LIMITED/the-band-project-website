@@ -161,6 +161,7 @@ async function list(): Promise<void> {
       date: show.date,
       venue: show.venue,
       city: show.city,
+      doors: show.doors ?? '',
       status: isShowDateUpcoming(show) ? 'upcoming' : 'past',
     }))
   )

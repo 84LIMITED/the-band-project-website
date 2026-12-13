@@ -10,7 +10,7 @@ import {
   SITE_ORIGIN,
 } from '@/lib/newsletter-config'
 import { getNextShow } from '@/lib/aws'
-import { generateMetadata as genMetadata } from '@/lib/seo'
+import { generateMetadata as genMetadata, generateShowEvent } from '@/lib/seo'
 
 const PAGE_URL = `${SITE_ORIGIN}${SIGNUP_PAGE_PATH}`
 
@@ -162,6 +162,9 @@ function FaqAnswer({ item }: { item: (typeof FAQ)[number] }) {
   return <p className="text-secondary mt-2">{item.answer}</p>
 }
 
+// Amplify Hosting keeps a prerendered page until the next deploy, so revalidate
+// alone never picks up a new show. Render on each request instead.
+export const dynamic = 'force-dynamic'
 export const revalidate = 300
 
 export default async function ShowAlertsPage() {
@@ -174,6 +177,13 @@ export default async function ShowAlertsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }}
       />
+      {show && (
+        <Script
+          id="next-show-event"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(generateShowEvent(show)) }}
+        />
+      )}
 
       <div className="px-4 pt-20 pb-24 md:pt-28">
         <div className="mx-auto max-w-[640px] [&_h1]:uppercase [&_h2]:uppercase [&_h3]:uppercase">

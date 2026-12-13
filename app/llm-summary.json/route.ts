@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { getUpcomingShows } from '@/lib/aws'
 import { SIGNUP_PAGE_DESCRIPTION, SIGNUP_PAGE_PATH, SITE_ORIGIN } from '@/lib/newsletter-config'
 
+// Amplify Hosting keeps a prerendered response until the next deploy.
+export const dynamic = 'force-dynamic'
 export const revalidate = 300
 
 export async function GET() {
@@ -18,6 +20,7 @@ export async function GET() {
       state: show.state,
       address: show.address,
       time: show.time,
+      doors: show.doors,
       ticketUrl: show.ticketUrl,
     }))
 
