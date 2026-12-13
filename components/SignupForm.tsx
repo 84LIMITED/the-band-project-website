@@ -4,14 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { AnimatePresence, motion } from 'framer-motion'
+import { EMAIL_FREQUENCY_SHORT } from '@/lib/newsletter-config'
+
 interface SignupFormProps {
   source: string
   variant?: 'compact' | 'full'
+  note?: string
 }
+
+const DEFAULT_NOTE = `${EMAIL_FREQUENCY_SHORT}. Unsubscribe anytime.`
 
 const SUCCESS = 'Check your inbox to confirm your email.'
 
-export default function SignupForm({ source, variant = 'compact' }: SignupFormProps) {
+export default function SignupForm({ source, variant = 'compact', note = DEFAULT_NOTE }: SignupFormProps) {
   const full = variant === 'full'
   const pathname = usePathname()
   const turnstileRef = useRef<TurnstileInstance>(null)
@@ -174,7 +179,7 @@ export default function SignupForm({ source, variant = 'compact' }: SignupFormPr
               />
             )}
 
-            <p className="text-xs text-secondary mt-3">8-10 emails a year. Unsubscribe anytime.</p>
+            <p className="text-xs text-secondary mt-3">{note}</p>
             {error && <p className="text-sm text-white mt-2">{error}</p>}
           </motion.form>
         )}

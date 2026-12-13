@@ -10,6 +10,9 @@ function signupPagePath() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    '/api/confirm': ['./emails/welcome.html', './emails/welcome.txt'],
+  },
   images: {
     domains: [],
     formats: ['image/avif', 'image/webp'],

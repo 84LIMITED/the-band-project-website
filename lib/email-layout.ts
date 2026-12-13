@@ -10,7 +10,12 @@ function escapeHtml(value: string): string {
  * One centered column shared by the confirmation, invitation, welcome, and newsletter emails.
  * Body is the inner rows. Every text cell in those rows stays centered on its own.
  */
-export function emailDocument(options: { title: string; preheader?: string; body: string }): string {
+export function emailDocument(options: {
+  title: string
+  preheader?: string
+  body: string
+  extraHead?: string
+}): string {
   const title = escapeHtml(options.title)
   const preheader = options.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;color:#FFFFFF;background-color:#000000;">${escapeHtml(options.preheader)}</div>`
@@ -22,6 +27,7 @@ export function emailDocument(options: { title: string; preheader?: string; body
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
+${options.extraHead || ''}
 <style>
   :root { color-scheme: dark; }
   @media (prefers-color-scheme: dark) {

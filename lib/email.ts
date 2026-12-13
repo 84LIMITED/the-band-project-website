@@ -3,6 +3,7 @@ import { emailHeaderHtml } from '@/lib/email-header'
 import { emailDocument, emailRow } from '@/lib/email-layout'
 import {
   CONFIGURATION_SET,
+  EMAIL_FREQUENCY_TEXT,
   FROM_NAME,
   awsRegion,
   fromEmailAddress,
@@ -54,7 +55,7 @@ function confirmationHtml(confirmUrl: string, unsubscribeUrl: string): string {
   const copy = 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#BDBDBD;background-color:#000000;'
   const body = `${emailHeaderHtml()}
         ${emailRow('Confirm your email', 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:28px;line-height:1.3;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0')}
-        ${emailRow('Tap the button to get show reminders from The Band Project. We send 8-10 emails a year.', 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0')}
+        ${emailRow(`Tap the button to get show reminders from The Band Project. We send ${EMAIL_FREQUENCY_TEXT}.`, 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0')}
         ${emailRow(
           `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto;">
               <tr>
@@ -83,7 +84,7 @@ function confirmationHtml(confirmUrl: string, unsubscribeUrl: string): string {
 function confirmationText(confirmUrl: string, unsubscribeUrl: string): string {
   return `Confirm your email for The Band Project
 
-Tap the link to get show reminders. We send 8-10 emails a year.
+Tap the link to get show reminders. We send ${EMAIL_FREQUENCY_TEXT}.
 
 Confirm my email: ${confirmUrl}
 

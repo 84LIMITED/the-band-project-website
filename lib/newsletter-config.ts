@@ -6,8 +6,18 @@ export const SIGNUP_PAGE_PATH = '/show-alerts'
 
 export const SIGNUP_PAGE_TITLE = 'Show Alerts: NJ Cover Band Updates | The Band Project'
 
+/** Cadence phrase for emails, the FAQ, and the signup pages. */
+export const EMAIL_FREQUENCY_TEXT = 'a few times for each show'
+
+/** Sentence-case label under the footer and shows signup forms. */
+export const EMAIL_FREQUENCY_SHORT = 'A few emails for each show'
+
 export const SIGNUP_PAGE_DESCRIPTION =
-  'Get show updates from The Band Project, a Wyckoff, NJ cover band. Sign up for dates, venues, and news on upcoming events. 8-10 emails a year.'
+  `Get show updates from The Band Project, a Wyckoff, NJ cover band. Sign up for dates, venues, and news on upcoming events. ${EMAIL_FREQUENCY_SHORT.charAt(0).toLowerCase()}${EMAIL_FREQUENCY_SHORT.slice(1)}.`
+
+export const BAND_SIGN_OFF = 'Lauren, Charles, Amir, Avrum, Mike and Chris'
+
+export const TAGLINE = 'Timeless Covers. Original Music. Always a Party.'
 
 const SIGNUP_SOURCE_PATTERN = /^[a-z0-9_-]{1,20}$/
 

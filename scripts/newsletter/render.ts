@@ -4,6 +4,7 @@ import { getShowById } from '../../lib/aws'
 import { buildLocalGoogleCalendarUrl } from '../../lib/calendar'
 import { EMAIL_LOGO_URL, emailHeaderHtml } from '../../lib/email-header'
 import { emailDocument } from '../../lib/email-layout'
+import { showBlockHtml, sponsorBlockHtml, sponsorBlockText } from '../../lib/email-blocks'
 import { SITE_ORIGIN, SPONSOR } from '../../lib/newsletter-config'
 import { calendarBlockHtml, calendarBlockText } from './calendar'
 
@@ -108,25 +109,19 @@ function calendarOrigin(): string {
   return SITE_ORIGIN
 }
 
-function sponsorHtml(logoUrl: string): string {
-  const safeLogoUrl = escapeHtml(logoUrl)
-  const href = escapeHtml(SPONSOR.url)
-  const thanks = escapeHtml(SPONSOR.thanks)
-  const alt = escapeHtml(SPONSOR.name)
-  const width = SPONSOR.logoWidth
-  return `<tr>
-          <td align="center" bgcolor="#000000" style="border-top:1px solid #E5E7EB;padding:0;background-color:#000000;text-align:center;">
-            <p align="center" style="margin:0;padding:28px 0 8px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">${thanks}</p>
-            <a href="${href}" target="_blank" style="text-decoration:none;">
-              <img src="${safeLogoUrl}" width="${width}" alt="${alt}" style="display:block;border:0;width:${width}px;height:auto;margin:0 auto;">
-            </a>
-            <div style="height:28px;line-height:28px;font-size:0;">&nbsp;</div>
-          </td>
-        </tr>`
-}
-
-function sponsorText(): string {
-  return `${SPONSOR.thanks} ${SPONSOR.url}\n`
+function showsBlock(shows: NewsletterShow[]): string {
+  return shows
+    .map((show) => {
+      const fields = showFields(show)
+      return showBlockHtml({
+        date: escapeHtml(fields.date),
+        title: escapeHtml(fields.title),
+        details: escapeHtml(fields.details),
+        doorsLine: fields.doorsLine ? escapeHtml(fields.doorsLine) : '',
+        showTime: escapeHtml(fields.showTime),
+      })
+    })
+    .join('\n')
 }
 
 async function calendarPieces(issue: NewsletterIssue): Promise<{ html: string; text: string }> {
@@ -174,10 +169,11 @@ export async function renderIssue(
   }
 
   const body = fill(
-    fillShows(htmlTemplate, issue.shows, true)
+    htmlTemplate
       .replaceAll('{{emailHeader}}', emailHeaderHtml(logoUrl))
+      .replaceAll('{{showsBlock}}', showsBlock(issue.shows))
       .replaceAll('{{calendarBlock}}', calendar.html)
-      .replaceAll('{{sponsorBlock}}', sponsorOn ? sponsorHtml(sponsorLogoUrl) : ''),
+      .replaceAll('{{sponsorBlock}}', sponsorOn ? sponsorBlockHtml(sponsorLogoUrl) : ''),
     fields,
     true
   )
@@ -185,7 +181,7 @@ export async function renderIssue(
   const text = fill(
     fillShows(textTemplate, issue.shows, false)
       .replaceAll('{{calendarText}}', calendar.text)
-      .replaceAll('{{sponsorText}}', sponsorOn ? sponsorText() : ''),
+      .replaceAll('{{sponsorText}}', sponsorOn ? sponsorBlockText() : ''),
     fields,
     false
   ).replace(/\n{3,}/g, '\n\n')

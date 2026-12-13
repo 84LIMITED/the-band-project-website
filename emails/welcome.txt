@@ -1,0 +1,15 @@
+You're in!
+
+Thanks for joining. You'll hear from us {{frequency}} with show dates, venues, and set times.
+
+{{nextText}}
+Thanks for being part of it.
+{{signOff}}
+
+{{tagline}}
+
+{{sponsorText}}
+---
+You're getting this because you signed up for show reminders at thebandproject.live.
+{{postalAddress}}
+Unsubscribe: {{unsubscribeUrl}}

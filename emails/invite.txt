@@ -1,0 +1,18 @@
+Thanks for your support of The Band Project.
+
+If you're interested in getting show updates in your email ({{frequency}}), please confirm. If not, just ignore this email.
+
+Yes, send me show updates: {{confirmUrl}}
+
+Button not working? Paste this link into your browser:
+{{confirmUrl}}
+
+Have a great Holiday!
+
+Thanks, {{signOff}}
+
+{{psText}}
+---
+You received this one-time invitation because your email address is in The Band Project's contacts. We only add you to the list if you confirm.
+{{postalAddress}}
+Unsubscribe: {{unsubscribeUrl}}

@@ -5,25 +5,7 @@
         <tr>
           <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">{{intro}}</td>
         </tr>
-        {{#shows}}
-        <tr>
-          <td align="center" bgcolor="#000000" style="padding:20px 0 0 0;background-color:#000000;color:#FFFFFF;text-align:center;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="width:100%;background-color:#000000;">
-              <tr>
-                <td align="center" bgcolor="#000000" style="border:1px solid #E5E7EB;padding:20px 16px;background-color:#000000;color:#FFFFFF;text-align:center;">
-                  <p align="center" style="margin:0 0 8px 0;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">{{date}}</p>
-                  <p align="center" style="margin:0 0 8px 0;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:20px;line-height:1.3;font-weight:700;color:#FFFFFF;background-color:#000000;text-align:center;">{{title}}</p>
-                  <p align="center" style="margin:0 0 8px 0;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#FFFFFF;background-color:#000000;text-align:center;">{{details}}</p>
-                  {{#doorsLine}}
-                  <p align="center" style="margin:0 0 4px 0;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">{{doorsLine}}</p>
-                  {{/doorsLine}}
-                  <p align="center" style="margin:0;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">{{showTime}}</p>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        {{/shows}}
+        {{showsBlock}}
         <tr>
           <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;color:#FFFFFF;text-align:center;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:{{detailsButtonMargin}};">

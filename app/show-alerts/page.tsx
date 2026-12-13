@@ -4,6 +4,8 @@ import ShowCard from '@/components/ShowCard'
 import ShowAlertsSignup from '@/components/ShowAlertsSignup'
 import SignupForm from '@/components/SignupForm'
 import {
+  EMAIL_FREQUENCY_SHORT,
+  EMAIL_FREQUENCY_TEXT,
   SIGNUP_PAGE_DESCRIPTION,
   SIGNUP_PAGE_PATH,
   SIGNUP_PAGE_TITLE,
@@ -45,7 +47,7 @@ const FAQ = [
   },
   {
     question: 'How often will I get emails?',
-    answer: 'About 8 to 10 times a year, only when there is a show or news worth sharing.',
+    answer: `${EMAIL_FREQUENCY_TEXT.charAt(0).toUpperCase()}${EMAIL_FREQUENCY_TEXT.slice(1)}, only when there is a show or news worth sharing.`,
   },
   {
     question: 'What kind of band is The Band Project?',
@@ -193,7 +195,15 @@ export default async function ShowAlertsPage() {
             Sign up and we&apos;ll send you updates on upcoming events and shows.
           </p>
 
-          <Suspense fallback={<SignupForm source="page" variant="compact" />}>
+          <Suspense
+            fallback={
+              <SignupForm
+                source="page"
+                variant="compact"
+                note={`${EMAIL_FREQUENCY_SHORT}. Show dates, venues, and the occasional surprise. Unsubscribe anytime.`}
+              />
+            }
+          >
             <ShowAlertsSignup />
           </Suspense>
 

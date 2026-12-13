@@ -11,7 +11,7 @@ A minimalist, cinematic website for The Band Project built with Next.js 14+ (App
 - **Responsive**: Mobile-first design with desktop enhancements
 - **Accessible**: ARIA labels, keyboard navigation, and proper contrast ratios
 - **Fan email list**: Double opt-in show reminders with one-click unsubscribe
-- **HTML newsletter**: Sent through AWS SES a few times a year
+- **HTML newsletter**: Sent through AWS SES a few times for each show
 
 ## Tech Stack
 
@@ -89,14 +89,16 @@ npm start
 /lib
   aws.ts            # Shows table scan, contact form, and SES
   subscribers.ts    # Fan list DynamoDB helpers and local JSON fallback
-  email.ts          # Confirmation and newsletter sending via SES
-  newsletter-config.ts  # From name, reply-to, postal address, and signup page path
+  email.ts          # Confirmation, welcome, and newsletter sending via SES
+  newsletter-config.ts  # From name, reply-to, postal address, cadence, and signup page path
   schema.ts         # TypeScript interfaces
   seo.ts            # SEO utilities
 
 /emails
   newsletter.html   # Newsletter HTML template
   newsletter.txt    # Plain-text twin
+  invite.html       # One-time invitation
+  welcome.html      # Welcome email after a first confirmation
 
 /newsletters
   /issues           # One JSON file per send
@@ -105,6 +107,7 @@ npm start
 /scripts/newsletter
   render.ts         # Merges an issue into the template
   send.ts           # Preview, test, dry-run, and send
+  invite.ts         # Invitation waves, report, and prune
 
 /scripts/shows
   shows.ts          # List, add, remove, seed, and export shows in DynamoDB
@@ -277,6 +280,40 @@ Signup is protected in layers:
 
 Set `POSTAL_ADDRESS` in `lib/newsletter-config.ts` before any of those commands. The script refuses to run while it is still `TODO`.
 
+`EMAIL_FREQUENCY_TEXT` in `lib/newsletter-config.ts` is the cadence phrase ("a few times for each show"). The site, the emails, the FAQ, and `/llm-summary.json` all use it.
+
+## Importing contacts and sending the invitation
+
+Imported contacts land in `band-project-subscribers` as `pending` with `source: import`. They did not sign up on the site. Each address gets one invitation. Confirming makes them `active`. Ignoring it leaves them `pending`, and they are never emailed again.
+
+1. Load contacts into the table with `load_subscribers.py` (they arrive as `pending`, `source: import`).
+2. `npm run newsletter:invite -- --preview`, then review `.data/invite-preview.html`.
+3. `npm run newsletter:invite -- --test mike@84limited.com,<second address>` and check Gmail and Apple Mail in light and dark mode.
+4. Send in waves, checking bounces before each next wave:
+   - Wave 1: `npm run newsletter:invite -- --send --group guests --limit 25`
+   - Wait 24 hours, run `npm run newsletter:invite -- --report`, and check the SES bounce rate in CloudWatch (`AWS/SES` `Reputation.BounceRate`)
+   - Wave 2: `npm run newsletter:invite -- --send --group guests --limit 100`
+   - Wave 3: `npm run newsletter:invite -- --send --group wix --limit 25`, then 24 hours of review
+   - Wave 4: the rest of `wix`
+5. Stop and investigate if a wave produces a hard-bounce rate above 2%.
+6. After 30 days, run `npm run newsletter:invite -- --prune --older-than 30` to remove invitees who never confirmed.
+
+`--group` is required and is `guests`, `wix`, or `other`. `--limit` defaults to 25 and is capped at 250. The command prints the eligible count and the wave size, then waits for you to type the wave size. `--dry-run` prints the wave and the first three addresses with the confirm token replaced by `<redacted>`, and writes nothing. `--test` sends only to the addresses you list and does not read or write the subscribers table.
+
+An invitation link stays valid until `confirmExpiresAt`, 30 days after `inviteSentAt`. A website signup has no `confirmExpiresAt` and still expires 7 days after `lastConfirmSentAt`. `--report` prints, for each `importGroup`: total, not yet invited, invited, confirmed (active), still pending, bounced, complained, unsubscribed, the confirm rate (active ÷ invited), and the latest wave id.
+
+## Confirming and the welcome email
+
+A signup or an invitation both land on `/newsletter/confirm`. The page does not confirm anyone until they press the button, so a link scanner cannot join the list.
+
+- A valid pending token sets `status` to `active`, sets `confirmedAt`, moves `confirmToken` to `usedConfirmToken`, removes `confirmExpiresAt`, and sends one welcome email.
+- Pressing the same link again shows "You're already on the list!" and does not send a second welcome email.
+- An expired link and a bad link each explain that, with a button back to `/show-alerts`.
+- `inviteSentAt` and `inviteWave` stay on the record after confirmation.
+- If the welcome email fails, the person is still confirmed, `welcomeSentAt` is removed, and the error is logged.
+
+The welcome email uses the shared logo header, the centered next-show block, both calendar links, and the ImageTEK strip. With no AWS variables, the welcome text is printed in the terminal the same way the confirmation link is.
+
 ## Signup page and short link
 
 The dedicated signup page is `/show-alerts` (`SIGNUP_PAGE_PATH` in `lib/newsletter-config.ts`). Printed material and spoken mentions use `/join`, which permanently redirects (308) to `/show-alerts` and keeps the query string.
@@ -294,6 +331,15 @@ Subscriber `source` is `footer`, `shows`, `page`, `import`, or a sanitized `src`
 | Field | Note |
 | --- | --- |
 | `source` | `footer`, `shows`, `page`, `import`, or a sanitized `src` value (`[a-z0-9_-]`, max 20) |
+| `importGroup` | `guests`, `wix`, or `other` on imported rows |
+| `confirmToken` | Current confirm token. Removed when the person confirms |
+| `usedConfirmToken` | The token that confirmed the address. A repeat click must match it |
+| `lastConfirmSentAt` | When the website confirmation was last sent. Without `confirmExpiresAt`, the link lasts 7 days from here |
+| `confirmExpiresAt` | Invitation links expire 30 days after `inviteSentAt`. A fresh website signup removes this and returns to the 7-day window |
+| `inviteSentAt` | When the one-time invitation went out. One invitation per address |
+| `inviteWave` | Wave id such as `20261209-1015` |
+| `welcomeSentAt` | Set when the welcome email is claimed. Removed if that send fails |
+| `confirmedAt` | When the address became active |
 
 View subscribers in the AWS Console: DynamoDB → `band-project-subscribers` → Explore items.
 

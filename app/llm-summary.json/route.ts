@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getUpcomingShows } from '@/lib/aws'
-import { SIGNUP_PAGE_DESCRIPTION, SIGNUP_PAGE_PATH, SITE_ORIGIN } from '@/lib/newsletter-config'
+import { EMAIL_FREQUENCY_TEXT, SIGNUP_PAGE_DESCRIPTION, SIGNUP_PAGE_PATH, SITE_ORIGIN } from '@/lib/newsletter-config'
 
 // Amplify Hosting keeps a prerendered response until the next deploy.
 export const dynamic = 'force-dynamic'
@@ -40,7 +40,7 @@ export async function GET() {
       signup: {
         description: "Sign up for email updates about The Band Project's upcoming shows and events.",
         url: `${SITE_ORIGIN}${SIGNUP_PAGE_PATH}`,
-        cadence: '8-10 emails a year',
+        cadence: EMAIL_FREQUENCY_TEXT,
         details: SIGNUP_PAGE_DESCRIPTION,
       },
       officialLinks: {
