@@ -30,16 +30,11 @@ export function emailDocument(options: {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="supported-color-schemes" content="dark light">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
 ${FONT_LINK}
 ${options.extraHead || ''}
-<style>
-  :root { color-scheme: dark light; }
-  @media (prefers-color-scheme: dark) {
-    .btn, .btn span { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
-  }
-</style>
+<style>:root{color-scheme:dark;supported-color-schemes:dark;}</style>
 <title>${title}</title>
 </head>
 <body bgcolor="#000000" style="margin:0;padding:0;background-color:#000000;color:#FFFFFF;">
@@ -73,7 +68,7 @@ function marginPadding(margin: string): string {
   return parts.join(' ')
 }
 
-/** One button for every email. The white cell is the outline. The link has no border of its own. */
+/** One button for every email. The white outline is a CSS border on both the cell and the link. */
 export function emailButtonRow(href: string, label: string, margin = '0 auto'): string {
   const safeHref = escapeHtml(href)
   const safeLabel = escapeHtml(label)
@@ -82,14 +77,8 @@ export function emailButtonRow(href: string, label: string, margin = '0 auto'): 
           <td align="center" bgcolor="#000000" style="background-color:#000000;padding:${padding};text-align:center;">
             <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
               <tr>
-                <td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:2px;">
-                  <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td bgcolor="#000000" style="background:#000000;line-height:18px;">
-                        <a href="${safeHref}" style="display:inline-block;padding:16px 24px;background:#000000;color:#FFFFFF;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;">${safeLabel}</a>
-                      </td>
-                    </tr>
-                  </table>
+                <td align="center" bgcolor="#000000" style="background:#000000;border:2px solid #FFFFFF;line-height:18px;">
+                  <a href="${safeHref}" style="display:inline-block;padding:14px 22px;background:#000000;border:2px solid #FFFFFF;color:#FFFFFF;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;">${safeLabel}</a>
                 </td>
               </tr>
             </table>

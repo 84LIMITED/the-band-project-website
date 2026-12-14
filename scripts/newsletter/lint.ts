@@ -93,8 +93,17 @@ function lintEmail(name: string, html: string): string[] {
     if ((element.tag === 'td' || element.tag === 'th') && cellText(element) && !hasPxLineHeight(element.style)) {
       errors.push(`${name}: text cell is missing a px line-height (${cellText(element).slice(0, 70)})`)
     }
-    if (isButton(element) && !/padding\s*:/i.test(element.style)) {
-      errors.push(`${name}: button link is missing padding`)
+    if (isButton(element)) {
+      if (!/padding\s*:/i.test(element.style)) {
+        errors.push(`${name}: button link is missing padding`)
+      }
+      if (!/border\s*:/i.test(element.style)) {
+        errors.push(`${name}: button link is missing a border`)
+      }
+      const cell = [...chain].reverse().find((node) => node.tag === 'td' || node.tag === 'th')
+      if (!cell || !/border\s*:/i.test(cell.style)) {
+        errors.push(`${name}: button cell is missing a border`)
+      }
     }
     for (const child of element.children) {
       if ('text' in child) {
@@ -156,8 +165,9 @@ async function main(): Promise<void> {
   const brokenErrors = lintEmail('fixture', broken)
   const catchesLineHeight = brokenErrors.some((error) => error.includes('line-height'))
   const catchesPadding = brokenErrors.some((error) => error.includes('padding'))
+  const catchesBorder = brokenErrors.some((error) => error.includes('border'))
   const catchesUrl = brokenErrors.some((error) => error.includes('word-break') || error.includes('nowrap'))
-  if (!catchesLineHeight || !catchesPadding || !catchesUrl) {
+  if (!catchesLineHeight || !catchesPadding || !catchesBorder || !catchesUrl) {
     console.error('newsletter lint did not catch a broken fixture')
     for (const error of brokenErrors) console.error(error)
     process.exit(1)
