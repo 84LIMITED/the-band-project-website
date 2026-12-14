@@ -5,7 +5,7 @@ import { buildLocalGoogleCalendarUrl } from '@/lib/calendar'
 import { calendarBlockHtml, calendarBlockText, showBlockHtml, sponsorBlockHtml, sponsorBlockText } from '@/lib/email-blocks'
 import { emailHeaderHtml } from '@/lib/email-header'
 import { sendEmail, unsubscribeApiUrl, unsubscribePageUrl } from '@/lib/email'
-import { emailDocument, emailRow } from '@/lib/email-layout'
+import { emailButtonRow, emailDocument, emailRow } from '@/lib/email-layout'
 import {
   BAND_SIGN_OFF,
   EMAIL_FREQUENCY_TEXT,
@@ -36,28 +36,12 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_token, key: string) => values[key] ?? '')
 }
 
-function buttonRow(href: string, label: string, margin: string): string {
-  return `<tr>
-          <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;color:#FFFFFF;text-align:center;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:${margin};">
-              <tr>
-                <td align="center" bgcolor="#000000" style="background-color:#000000;border:2px solid #FFFFFF;border-radius:4px;text-align:center;">
-                  <a href="${href}" target="_blank" class="btn" style="display:inline-block;padding:14px 32px;font-family:${FONT};font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;text-decoration:none;">
-                    <span style="color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;">${label}</span>
-                  </a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>`
-}
-
 function nextPieces(show: Show | null): { html: string; text: string } {
   if (!show) {
     return {
       html: emailRow(
-        `<p align="center" style="margin:0;color:#BDBDBD;background-color:#000000;text-align:center;">${NO_SHOW}</p>`,
-        `font-family:${FONT};font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:20px 0 28px 0`
+        `<p align="center" style="margin:0;font-family:${FONT};font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;text-align:center;">${NO_SHOW}</p>`,
+        `font-family:${FONT};font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;padding:20px 0 28px 0`
       ),
       text: `${NO_SHOW}\n`,
     }
@@ -72,7 +56,7 @@ function nextPieces(show: Show | null): { html: string; text: string } {
   const rows = [
     emailRow(
       'Next up',
-      `font-family:${FONT};font-size:14px;line-height:1.4;font-weight:700;color:#BDBDBD;background-color:#000000;padding:20px 0 0 0`
+      `font-family:${FONT};font-size:14px;line-height:20px;font-weight:700;color:#BDBDBD;background-color:#000000;padding:20px 0 0 0`
     ),
     showBlockHtml({
       date: escapeHtml(formatShowDate(show.date)),
@@ -81,10 +65,10 @@ function nextPieces(show: Show | null): { html: string; text: string } {
       doorsLine: doorsLine ? escapeHtml(doorsLine) : '',
       showTime: escapeHtml(showTime),
     }),
-    buttonRow(escapeHtml(showsUrl), 'Show details', googleUrl ? '28px auto 16px auto' : '28px auto'),
+    emailButtonRow(showsUrl, 'Show details', googleUrl ? '28px auto 16px auto' : '28px auto'),
   ]
-  if (googleUrl) rows.push(calendarBlockHtml(escapeHtml(icsUrl), escapeHtml(googleUrl)))
-  else rows.push(buttonRow(escapeHtml(icsUrl), 'Add to calendar', '0 auto 16px auto'))
+  if (googleUrl) rows.push(calendarBlockHtml(icsUrl, googleUrl))
+  else rows.push(emailButtonRow(icsUrl, 'Add to calendar', '0 auto 16px auto'))
 
   const text = [
     'Next up',

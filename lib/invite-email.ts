@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import path from 'path'
-import { emailDocument } from '@/lib/email-layout'
+import { emailButtonRow, emailDocument, emailUrlFallback } from '@/lib/email-layout'
 import {
   BAND_SIGN_OFF,
   EMAIL_FREQUENCY_TEXT,
@@ -41,9 +41,9 @@ function psPieces(show: Show | null): { html: string; text: string } {
   if (!line) return { html: '', text: '' }
   const showsUrl = `${siteUrl()}/shows`
   const html = `<tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:1.6;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">
-            <p align="center" style="margin:0 0 8px 0;color:#FFFFFF;background-color:#000000;text-align:center;">P.S. Hope you'll join us on ${escapeHtml(line)}</p>
-            <p align="center" style="margin:0;font-size:13px;line-height:1.6;text-align:center;"><a href="${escapeHtml(showsUrl)}" target="_blank" style="color:#FFFFFF;background-color:#000000;text-decoration:underline;">Show details</a></p>
+          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:26px;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">
+            <p align="center" style="margin:0 0 8px 0;font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:26px;color:#FFFFFF;background-color:#000000;text-align:center;">P.S. Hope you'll join us on ${escapeHtml(line)}</p>
+            <p align="center" style="margin:0;font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:13px;line-height:21px;text-align:center;"><a href="${escapeHtml(showsUrl)}" target="_blank" style="color:#FFFFFF;background-color:#000000;text-decoration:underline;">Show details</a></p>
           </td>
         </tr>`
   return { html, text: `P.S. Hope you'll join us on ${line}\nShow details: ${showsUrl}\n` }
@@ -70,7 +70,11 @@ export function renderInvite(options: {
   }
   const htmlTemplate = readFileSync(path.join(process.cwd(), 'emails', 'invite.html'), 'utf8')
   const textTemplate = readFileSync(path.join(process.cwd(), 'emails', 'invite.txt'), 'utf8')
-  const body = fill(htmlTemplate.replaceAll('{{psBlock}}', ps.html), fields)
+  const body = fill(htmlTemplate.replaceAll('{{psBlock}}', ps.html), {
+    ...fields,
+    confirmButton: emailButtonRow(confirmUrl, 'Yes, send me show updates', '28px auto'),
+    fallbackLink: emailUrlFallback(confirmUrl),
+  })
   const text = fill(textTemplate.replaceAll('{{psText}}', ps.text), {
     ...fields,
     confirmUrl,

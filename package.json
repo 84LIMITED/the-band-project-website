@@ -11,6 +11,7 @@
     "newsletter:test": "tsx scripts/newsletter/send.ts --test",
     "newsletter:send": "tsx scripts/newsletter/send.ts --send",
     "newsletter:invite": "tsx scripts/newsletter/invite.ts",
+    "newsletter:lint": "tsx scripts/newsletter/lint.ts",
     "shows:list": "tsx scripts/shows/shows.ts list",
     "shows:add": "tsx scripts/shows/shows.ts add",
     "shows:remove": "tsx scripts/shows/shows.ts remove",

@@ -3,7 +3,7 @@ import path from 'path'
 import { getShowById } from '../../lib/aws'
 import { buildLocalGoogleCalendarUrl } from '../../lib/calendar'
 import { emailHeaderHtml } from '../../lib/email-header'
-import { emailDocument } from '../../lib/email-layout'
+import { emailButtonRow, emailDocument, emailUrlFallback } from '../../lib/email-layout'
 import { showBlockHtml, sponsorBlockHtml, sponsorBlockText } from '../../lib/email-blocks'
 import { SPONSOR, siteUrl } from '../../lib/newsletter-config'
 import { calendarBlockHtml, calendarBlockText } from './calendar'
@@ -134,7 +134,7 @@ async function calendarPieces(issue: NewsletterIssue): Promise<{ html: string; t
       continue
     }
     const icsUrl = `${calendarOrigin()}/calendar/${encodeURIComponent(entry.showId)}.ics`
-    blocks.push(calendarBlockHtml(escapeHtml(icsUrl), escapeHtml(googleUrl)))
+    blocks.push(calendarBlockHtml(icsUrl, googleUrl))
     lines.push(calendarBlockText(icsUrl, googleUrl))
   }
   return { html: blocks.join('\n'), text: lines.join('\n') }
@@ -158,14 +158,16 @@ export async function renderIssue(
     closing: issue.closing,
     postalAddress: options.postalAddress,
     unsubscribeUrl: options.unsubscribeUrl,
-    detailsButtonMargin: calendar.html ? '28px auto 16px auto' : '28px auto',
   }
+  const buttonMargin = calendar.html ? '28px auto 16px auto' : '28px auto'
 
   const body = fill(
     htmlTemplate
       .replaceAll('{{emailHeader}}', emailHeaderHtml())
       .replaceAll('{{showsBlock}}', showsBlock(issue.shows))
+      .replaceAll('{{detailsButton}}', emailButtonRow(issue.buttonUrl, issue.buttonText, buttonMargin))
       .replaceAll('{{calendarBlock}}', calendar.html)
+      .replaceAll('{{fallbackLink}}', emailUrlFallback(issue.buttonUrl))
       .replaceAll('{{sponsorBlock}}', sponsorOn ? sponsorBlockHtml(sponsorLogoUrl) : ''),
     fields,
     true

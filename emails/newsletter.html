@@ -1,39 +1,22 @@
 {{emailHeader}}
         <tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:32px;line-height:1.25;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0;text-align:center;">{{headline}}</td>
+          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:32px;line-height:40px;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0;text-align:center;">{{headline}}</td>
         </tr>
         <tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">{{intro}}</td>
+          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">{{intro}}</td>
         </tr>
         {{showsBlock}}
-        <tr>
-          <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;color:#FFFFFF;text-align:center;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:{{detailsButtonMargin}};">
-              <tr>
-                <td align="center" bgcolor="#000000" style="background-color:#000000;border:2px solid #FFFFFF;border-radius:4px;text-align:center;">
-                  <a href="{{buttonUrl}}" target="_blank" class="btn" style="display:inline-block;padding:14px 32px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;text-decoration:none;">
-                    <span style="color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;">{{buttonText}}</span>
-                  </a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
+        {{detailsButton}}
         {{calendarBlock}}
+        {{fallbackLink}}
         <tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">
-            <p align="center" style="margin:0 0 8px 0;color:#BDBDBD;background-color:#000000;text-align:center;">Button not working? Paste this link into your browser:</p>
-            <p align="center" style="margin:0;text-align:center;"><a href="{{buttonUrl}}" target="_blank" style="color:#FFFFFF;background-color:#000000;text-decoration:underline;">{{buttonUrl}}</a></p>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">{{closing}}</td>
+          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:24px;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">{{closing}}</td>
         </tr>
         {{sponsorBlock}}
         <tr>
-          <td align="center" bgcolor="#000000" style="font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#BDBDBD;background-color:#000000;border-top:1px solid #E5E7EB;padding:20px 0 0 0;text-align:center;">
-            <p align="center" style="margin:0 0 8px 0;color:#BDBDBD;background-color:#000000;text-align:center;">You're getting this because you signed up for show reminders at thebandproject.live.</p>
-            <p align="center" style="margin:0 0 8px 0;color:#BDBDBD;background-color:#000000;text-align:center;">{{postalAddress}}</p>
-            <p align="center" style="margin:0;color:#BDBDBD;background-color:#000000;text-align:center;"><a href="{{unsubscribeUrl}}" style="color:#FFFFFF;background-color:#000000;">Unsubscribe</a></p>
+          <td align="center" bgcolor="#000000" style="font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;border-top:1px solid #E5E7EB;padding:20px 0 0 0;text-align:center;">
+            <p align="center" style="margin:0 0 8px 0;font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">You're getting this because you signed up for show reminders at thebandproject.live.</p>
+            <p align="center" style="margin:0 0 8px 0;font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">{{postalAddress}}</p>
+            <p align="center" style="margin:0;font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;"><a href="{{unsubscribeUrl}}" style="word-break:break-all;overflow-wrap:anywhere;color:#FFFFFF;background-color:#000000;text-decoration:underline;">Unsubscribe</a></p>
           </td>
         </tr>

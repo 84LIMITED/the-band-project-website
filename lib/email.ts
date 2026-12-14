@@ -1,6 +1,6 @@
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { emailHeaderHtml } from '@/lib/email-header'
-import { emailDocument, emailRow } from '@/lib/email-layout'
+import { emailButtonRow, emailDocument, emailRow, emailUrlFallback } from '@/lib/email-layout'
 import {
   CONFIGURATION_SET,
   EMAIL_FREQUENCY_TEXT,
@@ -50,35 +50,32 @@ export function unsubscribeApiUrl(email: string, token: string): string {
 }
 
 function confirmationHtml(confirmUrl: string, unsubscribeUrl: string): string {
-  const safeConfirm = escapeHtml(confirmUrl)
   const safeUnsubscribe = escapeHtml(unsubscribeUrl)
-  const copy = 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#BDBDBD;background-color:#000000;'
+  const copy = "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;"
   const body = `${emailHeaderHtml()}
-        ${emailRow('Confirm your email', 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:28px;line-height:1.3;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0')}
-        ${emailRow(`Tap the button to get show reminders from The Band Project. We send ${EMAIL_FREQUENCY_TEXT}.`, 'font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0')}
-        ${emailRow(
-          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto;">
-              <tr>
-                <td align="center" bgcolor="#000000" style="background-color:#000000;border:2px solid #FFFFFF;border-radius:4px;text-align:center;">
-                  <a href="${safeConfirm}" target="_blank" class="btn" style="display:inline-block;padding:14px 32px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;text-decoration:none;">
-                    <span style="color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;">Confirm my email</span>
-                  </a>
-                </td>
-              </tr>
-            </table>`,
-          'background-color:#000000;color:#FFFFFF;padding:0'
-        )}
-        ${emailRow(
-          `<p align="center" style="margin:0 0 8px 0;color:#BDBDBD;background-color:#000000;text-align:center;">Button not working? Paste this link into your browser:</p>
-            <p align="center" style="margin:0;text-align:center;"><a href="${safeConfirm}" target="_blank" style="color:#FFFFFF;background-color:#000000;text-decoration:underline;">${safeConfirm}</a></p>`,
-          `${copy}padding:0 0 28px 0`
-        )}
+        ${emailRow('Confirm your email', "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:28px;line-height:36px;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0")}
+        ${emailRow(`Tap the button to get show reminders from The Band Project. We send ${EMAIL_FREQUENCY_TEXT}.`, "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0")}
+        ${emailButtonRow(confirmUrl, 'Confirm my email', '28px auto')}
+        ${emailUrlFallback(confirmUrl)}
         ${emailRow("If you didn't sign up, ignore this email and you won't hear from us.", `${copy}padding:0`)}
         ${emailRow(
-          `<a href="${safeUnsubscribe}" target="_blank" style="color:#FFFFFF;background-color:#000000;">Unsubscribe</a>`,
+          `<a href="${safeUnsubscribe}" target="_blank" style="word-break:break-all;overflow-wrap:anywhere;color:#FFFFFF;background-color:#000000;text-decoration:underline;">Unsubscribe</a>`,
           `${copy}padding:16px 0 0 0`
         )}`
   return emailDocument({ title: 'Confirm your email for The Band Project', body })
+}
+
+export function renderConfirmationEmail(
+  email: string,
+  confirmToken: string,
+  unsubscribeToken: string
+): { html: string; text: string } {
+  const confirmUrl = confirmPageUrl(email, confirmToken)
+  const unsubscribeUrl = unsubscribePageUrl(email, unsubscribeToken)
+  return {
+    html: confirmationHtml(confirmUrl, unsubscribeUrl),
+    text: confirmationText(confirmUrl, unsubscribeUrl),
+  }
 }
 
 function confirmationText(confirmUrl: string, unsubscribeUrl: string): string {
@@ -144,6 +141,7 @@ export async function sendConfirmationEmail(
   confirmToken: string,
   unsubscribeToken: string
 ): Promise<boolean> {
+  const rendered = renderConfirmationEmail(email, confirmToken, unsubscribeToken)
   const confirmUrl = confirmPageUrl(email, confirmToken)
   const unsubscribeUrl = unsubscribePageUrl(email, unsubscribeToken)
   const apiUrl = unsubscribeApiUrl(email, unsubscribeToken)
@@ -157,8 +155,8 @@ export async function sendConfirmationEmail(
     await sendEmail({
       to: email,
       subject: 'Confirm your email for The Band Project',
-      html: confirmationHtml(confirmUrl, unsubscribeUrl),
-      text: confirmationText(confirmUrl, unsubscribeUrl),
+      html: rendered.html,
+      text: rendered.text,
       unsubscribeUrl,
       unsubscribeApiUrl: apiUrl,
     })
