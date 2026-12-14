@@ -51,15 +51,15 @@ export function unsubscribeApiUrl(email: string, token: string): string {
 
 function confirmationHtml(confirmUrl: string, unsubscribeUrl: string): string {
   const safeUnsubscribe = escapeHtml(unsubscribeUrl)
-  const copy = "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;"
+  const copy = "font-family:Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;"
   const body = `${emailHeaderHtml()}
-        ${emailRow('Confirm your email', "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:28px;line-height:36px;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0")}
-        ${emailRow(`Tap the button to get show reminders from The Band Project. We send ${EMAIL_FREQUENCY_TEXT}.`, "font-family:Montserrat, 'Helvetica Neue', Arial, sans-serif;font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0")}
+        ${emailRow('Confirm your email', "font-family:Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:28px;line-height:36px;font-weight:700;color:#FFFFFF;background-color:#000000;padding:0 0 16px 0")}
+        ${emailRow(`Tap the button to get show reminders from The Band Project. We send ${EMAIL_FREQUENCY_TEXT}.`, "font-family:Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:16px;line-height:26px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0")}
         ${emailButtonRow(confirmUrl, 'Confirm my email', '28px auto')}
         ${emailUrlFallback(confirmUrl)}
         ${emailRow("If you didn't sign up, ignore this email and you won't hear from us.", `${copy}padding:0`)}
         ${emailRow(
-          `<a href="${safeUnsubscribe}" target="_blank" style="word-break:break-all;overflow-wrap:anywhere;color:#FFFFFF;background-color:#000000;text-decoration:underline;">Unsubscribe</a>`,
+          `<a href="${safeUnsubscribe}" target="_blank" style="word-break:break-all;overflow-wrap:anywhere;font-family:Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif;color:#FFFFFF;background-color:#000000;text-decoration:underline;">Unsubscribe</a>`,
           `${copy}padding:16px 0 0 0`
         )}`
   return emailDocument({ title: 'Confirm your email for The Band Project', body })

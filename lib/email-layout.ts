@@ -6,7 +6,10 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
-const FONT = "Montserrat, 'Helvetica Neue', Arial, sans-serif"
+export const EMAIL_FONT = "Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+
+const FONT_LINK =
+  '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">'
 
 /**
  * One centered column shared by the confirmation, invitation, welcome, and newsletter emails.
@@ -29,6 +32,7 @@ export function emailDocument(options: {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <meta name="supported-color-schemes" content="dark light">
+${FONT_LINK}
 ${options.extraHead || ''}
 <style>
   :root { color-scheme: dark light; }
@@ -61,17 +65,23 @@ export function emailRow(content: string, style: string): string {
         </tr>`
 }
 
-/** Bulletproof button. Padding lives on both the cell and the link so a client that drops one still shows the full button. */
+/** Button sized to its label. A white cell around a black cell draws the outline, and the only padding is on the link. */
 export function emailButtonRow(href: string, label: string, margin = '0 auto'): string {
   const safeHref = escapeHtml(href)
   const safeLabel = escapeHtml(label)
   const safeMargin = escapeHtml(margin)
   return `<tr>
-          <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;line-height:20px;text-align:center;">
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin:${safeMargin};max-width:100%;">
+          <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;text-align:center;">
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin:${safeMargin};">
               <tr>
-                <td align="center" bgcolor="#000000" style="background-color:#000000;border:2px solid #FFFFFF;padding:16px 28px;line-height:20px;text-align:center;">
-                  <a href="${safeHref}" target="_blank" class="btn" style="padding:16px 28px;display:inline-block;min-width:220px;max-width:100%;box-sizing:border-box;font-family:${FONT};font-size:14px;line-height:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;text-decoration:none;">${safeLabel}</a>
+                <td align="center" bgcolor="#FFFFFF" style="padding:2px;background-color:#FFFFFF;">
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+                    <tr>
+                      <td align="center" bgcolor="#000000" style="background-color:#000000;font-family:${EMAIL_FONT};font-size:13px;line-height:18px;">
+                        <a href="${safeHref}" target="_blank" class="btn" style="display:inline-block;padding:16px 24px;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-family:${EMAIL_FONT};font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;background:#000000;">${safeLabel}</a>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
             </table>
@@ -83,13 +93,13 @@ export function emailButtonRow(href: string, label: string, margin = '0 auto'): 
 export function emailUrlFallback(url: string): string {
   const safe = escapeHtml(url)
   return `<tr>
-          <td align="center" bgcolor="#000000" style="font-family:${FONT};font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">
-            <p align="center" style="margin:0;font-family:${FONT};font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;text-align:center;">Button not working? Paste this link into your browser:</p>
+          <td align="center" bgcolor="#000000" style="font-family:${EMAIL_FONT};font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;padding:0 0 8px 0;text-align:center;">
+            <p align="center" style="margin:0;font-family:${EMAIL_FONT};font-size:14px;line-height:22px;color:#BDBDBD;background-color:#000000;text-align:center;">Button not working? Paste this link into your browser:</p>
           </td>
         </tr>
         <tr>
-          <td align="center" bgcolor="#000000" style="font-family:${FONT};font-size:13px;line-height:20px;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">
-            <a href="${safe}" target="_blank" style="word-break:break-all;overflow-wrap:anywhere;font-size:13px;line-height:20px;color:#FFFFFF;background-color:#000000;text-decoration:underline;">${safe}</a>
+          <td align="center" bgcolor="#000000" style="font-family:${EMAIL_FONT};font-size:13px;line-height:20px;color:#FFFFFF;background-color:#000000;padding:0 0 28px 0;text-align:center;">
+            <a href="${safe}" target="_blank" style="word-break:break-all;overflow-wrap:anywhere;font-family:${EMAIL_FONT};font-size:13px;line-height:20px;color:#FFFFFF;background-color:#000000;text-decoration:underline;">${safe}</a>
           </td>
         </tr>`
 }

@@ -5,7 +5,7 @@ import { buildLocalGoogleCalendarUrl } from '@/lib/calendar'
 import { calendarBlockHtml, calendarBlockText, showBlockHtml, sponsorBlockHtml, sponsorBlockText } from '@/lib/email-blocks'
 import { emailHeaderHtml } from '@/lib/email-header'
 import { sendEmail, unsubscribeApiUrl, unsubscribePageUrl } from '@/lib/email'
-import { emailButtonRow, emailDocument, emailRow } from '@/lib/email-layout'
+import { EMAIL_FONT, emailButtonRow, emailDocument, emailRow } from '@/lib/email-layout'
 import {
   BAND_SIGN_OFF,
   EMAIL_FREQUENCY_TEXT,
@@ -22,7 +22,7 @@ import { claimWelcomeSend, releaseWelcomeSend, subscribersTable } from '@/lib/su
 export const WELCOME_SUBJECT = "You're in! Welcome to The Band Project show alerts"
 export const WELCOME_PREHEADER = "Thanks for joining. Here's what's next."
 const NO_SHOW = "We'll email you as soon as the next show is announced."
-const FONT = 'Montserrat,Helvetica,Arial,sans-serif'
+const FONT = EMAIL_FONT
 
 function escapeHtml(value: string): string {
   return value

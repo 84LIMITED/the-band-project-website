@@ -1,7 +1,7 @@
-import { emailButtonRow } from '@/lib/email-layout'
+import { EMAIL_FONT, emailButtonRow } from '@/lib/email-layout'
 import { SPONSOR } from '@/lib/newsletter-config'
 
-const FONT = 'Montserrat,Helvetica,Arial,sans-serif'
+const FONT = EMAIL_FONT
 
 function escapeHtml(value: string): string {
   return value
@@ -45,7 +45,7 @@ export function calendarBlockHtml(icsUrl: string, googleUrl: string): string {
   return `${emailButtonRow(icsUrl, 'Add to calendar', '0 auto 12px auto')}
         <tr>
           <td align="center" bgcolor="#000000" style="padding:0 0 16px 0;background-color:#000000;font-family:${FONT};font-size:12px;line-height:20px;color:#BDBDBD;text-align:center;">
-            <p align="center" style="margin:0;font-family:${FONT};font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">Use Google Calendar? <a href="${safeGoogle}" target="_blank" style="color:#FFFFFF;background-color:#000000;text-decoration:underline;">Add it here</a></p>
+            <p align="center" style="margin:0;font-family:${FONT};font-size:12px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">Use Google Calendar? <a href="${safeGoogle}" target="_blank" style="font-family:${FONT};color:#FFFFFF;background-color:#000000;text-decoration:underline;">Add it here</a></p>
           </td>
         </tr>`
 }
