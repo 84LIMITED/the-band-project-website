@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs'
 import path from 'path'
+import { emailLogoUrl } from '@/lib/email-header'
 import { emailButtonRow, emailDocument, emailUrlFallback } from '@/lib/email-layout'
 import {
   BAND_SIGN_OFF,
@@ -56,7 +57,7 @@ export function renderInvite(options: {
   const unsubscribeUrl = inviteQueryUrl('/unsubscribe', options.email, options.unsubscribeToken)
   const ps = psPieces(options.show)
   const fields = {
-    logoUrl: escapeHtml(`${siteUrl()}/images/the-band-project-logo.png`),
+    logoUrl: escapeHtml(emailLogoUrl()),
     homeUrl: escapeHtml(`${siteUrl()}/`),
     tagline: escapeHtml(TAGLINE),
     frequency: escapeHtml(EMAIL_FREQUENCY_TEXT),
@@ -76,7 +77,7 @@ export function renderInvite(options: {
     ...fields,
     confirmUrl,
     unsubscribeUrl,
-    logoUrl: `${siteUrl()}/images/the-band-project-logo.png`,
+    logoUrl: emailLogoUrl(),
     homeUrl: `${siteUrl()}/`,
     tagline: TAGLINE,
     frequency: EMAIL_FREQUENCY_TEXT,

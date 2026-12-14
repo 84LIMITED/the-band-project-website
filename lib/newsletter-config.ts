@@ -44,7 +44,7 @@ export const LOGO_URL = 'https://thebandproject.live/images/the-band-project-log
 export const SPONSOR = {
   name: 'ImageTEK Signs',
   url: 'https://www.imageteksigns.com/',
-  logoPath: '/images/sponsors/imagetek-signs-white.png',
+  logoPath: '/images/sponsors/imagetek-logo-white-black.png',
   logoWidth: 140,
   thanks: 'Thanks to our friends at ImageTEK Signs for their support of The Band Project.',
 }

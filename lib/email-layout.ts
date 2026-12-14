@@ -60,25 +60,33 @@ ${preheader}
 /** A text cell in the 600px column. align and text-align are always center. The style must include a px line-height. */
 export function emailRow(content: string, style: string): string {
   const extra = style ? `${style.replace(/;?\s*$/, '')};` : ''
+  const background = /background-color\s*:/i.test(extra) ? '' : 'background-color:#000000;'
   return `<tr>
-          <td align="center" bgcolor="#000000" style="${extra}text-align:center;">${content}</td>
+          <td align="center" bgcolor="#000000" style="${extra}${background}text-align:center;">${content}</td>
         </tr>`
 }
 
-/** Button sized to its label. A white cell around a black cell draws the outline, and the only padding is on the link. */
+/** Turns a CSS margin shorthand into padding so the button table itself stays unstyled. */
+function marginPadding(margin: string): string {
+  const parts = margin.trim().split(/\s+/).map((part) => (part === 'auto' ? '0' : part))
+  if (parts.length === 1) return `${parts[0]} 0`
+  return parts.join(' ')
+}
+
+/** One button for every email. The white cell is the outline. The link has no border of its own. */
 export function emailButtonRow(href: string, label: string, margin = '0 auto'): string {
   const safeHref = escapeHtml(href)
   const safeLabel = escapeHtml(label)
-  const safeMargin = escapeHtml(margin)
+  const padding = escapeHtml(marginPadding(margin))
   return `<tr>
-          <td align="center" bgcolor="#000000" style="padding:0;background-color:#000000;text-align:center;">
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin:${safeMargin};">
+          <td align="center" bgcolor="#000000" style="background-color:#000000;padding:${padding};text-align:center;">
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
               <tr>
-                <td align="center" bgcolor="#FFFFFF" style="padding:2px;background-color:#FFFFFF;">
-                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+                <td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:2px;">
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                     <tr>
-                      <td align="center" bgcolor="#000000" style="background-color:#000000;font-family:${EMAIL_FONT};font-size:13px;line-height:18px;">
-                        <a href="${safeHref}" target="_blank" class="btn" style="display:inline-block;padding:16px 24px;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-family:${EMAIL_FONT};font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;background:#000000;">${safeLabel}</a>
+                      <td bgcolor="#000000" style="background:#000000;line-height:18px;">
+                        <a href="${safeHref}" style="display:inline-block;padding:16px 24px;background:#000000;color:#FFFFFF;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;">${safeLabel}</a>
                       </td>
                     </tr>
                   </table>

@@ -65,9 +65,15 @@ export function sponsorBlockHtml(logoUrl: string): string {
   return `<tr>
           <td align="center" bgcolor="#000000" style="border-top:1px solid #E5E7EB;padding:0;background-color:#000000;font-size:13px;line-height:20px;text-align:center;">
             <p align="center" style="margin:0;padding:28px 0 8px;font-family:${FONT};font-size:13px;line-height:20px;color:#BDBDBD;background-color:#000000;text-align:center;">${thanks}</p>
-            <a href="${href}" target="_blank" style="text-decoration:none;">
-              <img src="${safeLogoUrl}" width="${width}" alt="${alt}" style="display:block;border:0;width:100%;max-width:${width}px;height:auto;margin:0 auto;">
-            </a>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+              <tr>
+                <td align="center" bgcolor="#000000" style="background:#000000;background-color:#000000;font-size:0;line-height:0;">
+                  <a href="${href}" target="_blank" style="text-decoration:none;">
+                    <img src="${safeLogoUrl}" width="${width}" alt="${alt}" style="display:block;border:0;width:100%;max-width:${width}px;height:auto;margin:0 auto;">
+                  </a>
+                </td>
+              </tr>
+            </table>
             <div style="height:28px;line-height:28px;font-size:0;">&nbsp;</div>
           </td>
         </tr>`
