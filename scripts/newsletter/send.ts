@@ -13,7 +13,7 @@ import {
   POSTAL_ADDRESS,
   siteUrl,
 } from '../../lib/newsletter-config'
-import { listActive, markSent, type Subscriber } from '../../lib/subscribers'
+import { alreadyReceived, listActive, markSent, type Subscriber } from '../../lib/subscribers'
 import { latestIssuePath, loadIssue, renderIssue, type NewsletterIssue } from './render'
 
 function loadLocalEnv(): void {
@@ -163,8 +163,9 @@ async function main(): Promise<void> {
   }
 
   const subscribers = await listActive()
-  const pending = subscribers.filter((subscriber) => subscriber.lastIssueSent !== issue.id)
-  const skipped = subscribers.length - pending.length
+  const pending = subscribers.filter((subscriber) => !alreadyReceived(subscriber, issue.id))
+  const already = subscribers.filter((subscriber) => alreadyReceived(subscriber, issue.id))
+  const skipped = already.length
   console.log(`${pending.length} active subscribers will receive "${issue.subject}" (${skipped} already sent)`)
 
   if (dryRun) {
@@ -210,7 +211,7 @@ async function main(): Promise<void> {
   writeLog(
     issue.id,
     sent.map((email) => `sent ${email}`),
-    subscribers.filter((subscriber) => subscriber.lastIssueSent === issue.id).map((subscriber) => `skipped ${subscriber.email}`),
+    already.map((subscriber) => `skipped ${subscriber.email}`),
     failed.map((email) => `failed ${email}`)
   )
   console.log(`Summary: sent ${sent.length}, skipped ${skipped}, failed ${failed.length}`)

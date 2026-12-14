@@ -314,6 +314,59 @@ A signup or an invitation both land on `/newsletter/confirm`. The page does not 
 
 The welcome email uses the shared logo header, the centered next-show block, both calendar links, and the ImageTEK strip. With no AWS variables, the welcome text is printed in the terminal the same way the confirmation link is.
 
+## Show reminders
+
+Each upcoming show can send three emails. The copy lives in `newsletters/reminder-copy.ts`. The date, venue, address, doors, and times all come from that show.
+
+| Stage | Window | Subject |
+| --- | --- | --- |
+| d30 | 30 days out, through 21 | Save the date |
+| d7 | 7 days out, through 4 | One week away |
+| d0 | The day of the show, until the start time | Tonight |
+
+A missed morning still sends while the window is open. Once the window closes, that stage never sends. A show in the past, a show with no date, and a show with reminders turned off never send. Only subscribers with `status` = `active` are included.
+
+Run this each morning on a show week, or whenever a window opens:
+
+```bash
+npm run newsletter:reminders
+```
+
+With no flags, that is the same as `--due`. It lists every show and stage that is due, with the recipient count, and sends nothing.
+
+```bash
+npm run newsletter:reminders -- --due --calendar
+npm run newsletter:reminders -- --preview --show show-3 --stage d7
+npm run newsletter:reminders -- --test mike@84limited.com --show show-3 --stage d7
+npm run newsletter:reminders -- --send
+npm run newsletter:reminders -- --send --show show-3 --stage d7
+npm run newsletter:reminders -- --send --dry-run
+npm run newsletter:reminders -- --send --yes
+```
+
+`--preview` writes `.data/reminder-preview.html` for any show and stage, whether or not it is due. `--test` sends one copy with `[TEST]` in the subject and does not touch subscriber records or the show. `--send` prints the show, stage, and recipient count, then waits for you to type that count. `--dry-run` with `--send` lists the recipients and sends nothing. `--yes` skips the typed confirmation, for a scheduled run later. Without a terminal and without `--yes`, the command refuses to send.
+
+Turn a show's reminders off, or skip one stage:
+
+```bash
+npm run shows:reminders -- show-3 --off
+npm run shows:reminders -- show-3 --on
+npm run shows:reminders -- show-3 --skip d30
+npm run shows:reminders -- show-3 --unskip d30
+npm run shows:reminders -- show-3 --status
+```
+
+A stage is recorded on the show (`reminderSent.d30`, `d7`, or `d0`) only after every recipient has been processed with no failures. The issue id is `reminder-<showId>-<stage>`, for example `reminder-show-3-d7`. Each subscriber also keeps every issue id they have already received, so a second run skips anyone who already got that reminder, and a run that stops halfway resumes without a second copy. Pending, unsubscribed, bounced, and complained records are never included.
+
+`--due --calendar` prints the date each window opens. Next dates:
+
+| Show | d30 opens | d7 opens | d0 opens |
+| --- | --- | --- | --- |
+| show-3 Shortways Barn, January 9, 2027 | Thursday, December 10, 2026 (skipped; the invitation already announced it) | Saturday, January 2, 2027 | Saturday, January 9, 2027 |
+| show-6 The Mason Jar, May 22, 2027 | Thursday, April 22, 2027 | Saturday, May 15, 2027 | Saturday, May 22, 2027 |
+
+Nothing is due for Shortways until Saturday, January 2, 2027, or for the Mason Jar until Thursday, April 22, 2027.
+
 ## Signup page and short link
 
 The dedicated signup page is `/show-alerts` (`SIGNUP_PAGE_PATH` in `lib/newsletter-config.ts`). Printed material and spoken mentions use `/join`, which permanently redirects (308) to `/show-alerts` and keeps the query string.

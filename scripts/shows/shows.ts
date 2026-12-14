@@ -5,8 +5,16 @@ import { DescribeTableCommand, DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DeleteCommand, DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb'
 import showsData from '../../content/shows.json'
 import { readShowsTable, scanShowItems } from '../../lib/aws'
+import {
+  loadReminderShow,
+  reminderStatusLines,
+  setRemindersEnabled,
+  skipReminderStage,
+  unskipReminderStage,
+} from '../../lib/newsletter/reminders'
 import type { Show } from '../../lib/schema'
 import { isShowDateUpcoming } from '../../lib/shows'
+import { REMINDER_STAGES, type ReminderStage } from '../../newsletters/reminder-copy'
 
 const DEFAULT_TABLE = 'the-band-project-shows'
 const DEFAULT_REGION = 'us-east-1'
@@ -320,9 +328,86 @@ async function exportShows(): Promise<void> {
   console.log(`Wrote ${shows.length} shows to content/shows.json`)
 }
 
+function isReminderStage(value: string | undefined): value is ReminderStage {
+  return value === 'd30' || value === 'd7' || value === 'd0'
+}
+
+async function reminders(args: string[]): Promise<void> {
+  if (!process.env.SHOWS_TABLE?.trim()) process.env.SHOWS_TABLE = tableName()
+  if (!process.env.AMPLIFY_REGION?.trim() && !process.env.AWS_REGION?.trim()) process.env.AWS_REGION = region()
+
+  let id = ''
+  let off = false
+  let on = false
+  let status = false
+  let skip: ReminderStage | undefined
+  let unskip: ReminderStage | undefined
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index]
+    const next = args[index + 1]
+    if (arg === '--off') off = true
+    else if (arg === '--on') on = true
+    else if (arg === '--status') status = true
+    else if (arg === '--skip' || arg === '--unskip') {
+      if (!isReminderStage(next)) {
+        console.error(`shows: ${arg} needs one of ${REMINDER_STAGES.join(', ')}`)
+        process.exit(1)
+      }
+      if (arg === '--skip') skip = next
+      else unskip = next
+      index += 1
+    } else if (arg.startsWith('--')) {
+      console.error(`shows: unknown flag ${arg}`)
+      process.exit(1)
+    } else if (id) {
+      console.error('shows: reminders takes one show id')
+      process.exit(1)
+    } else {
+      id = arg
+    }
+  }
+
+  if (!id) {
+    console.error('shows: reminders needs a show id')
+    process.exit(1)
+  }
+  const actions = [off, on, status, Boolean(skip), Boolean(unskip)].filter(Boolean)
+  if (actions.length !== 1) {
+    console.error('shows: pass one of --off, --on, --status, --skip, or --unskip')
+    process.exit(1)
+  }
+
+  const existing = await loadReminderShow(id)
+  if (!existing) {
+    console.error(`shows: no show with id ${id}`)
+    process.exit(1)
+  }
+
+  if (off) await setRemindersEnabled(id, false)
+  if (on) await setRemindersEnabled(id, true)
+  if (skip) await skipReminderStage(id, skip)
+  if (unskip) await unskipReminderStage(id, unskip)
+
+  const show = (await loadReminderShow(id)) ?? existing
+  if (off) console.log(`Reminders off for ${id}.`)
+  if (on) console.log(`Reminders on for ${id}.`)
+  if (skip) console.log(`Skipped ${skip} for ${id}.`)
+  if (unskip) console.log(`${unskip} will send again for ${id}.`)
+  for (const line of reminderStatusLines(show)) console.log(line)
+}
+
 async function main(): Promise<void> {
   loadLocalEnv()
   const [command, ...rest] = process.argv.slice(2)
+  if (command === 'reminders') {
+    try {
+      await reminders(rest)
+    } catch (error) {
+      fail(error)
+    }
+    return
+  }
   const flags = parseFlags(rest)
 
   try {
@@ -332,7 +417,7 @@ async function main(): Promise<void> {
     else if (command === 'seed') await seed()
     else if (command === 'export') await exportShows()
     else {
-      console.error('shows: use list, add, remove, seed, or export')
+      console.error('shows: use list, add, remove, seed, export, or reminders')
       process.exit(1)
     }
   } catch (error) {

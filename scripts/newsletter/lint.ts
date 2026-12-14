@@ -2,6 +2,7 @@ import { getNextShow } from '../../lib/aws'
 import { renderConfirmationEmail } from '../../lib/email'
 import { renderInvite } from '../../lib/invite-email'
 import { POSTAL_ADDRESS } from '../../lib/newsletter-config'
+import { renderReminder } from '../../lib/newsletter/reminder-email'
 import { renderWelcome } from '../../lib/welcome-email'
 import { latestIssuePath, loadIssue, renderIssue } from './render'
 
@@ -149,12 +150,20 @@ async function main(): Promise<void> {
     postalAddress: POSTAL_ADDRESS,
     preview: true,
   })
+  const reminder = show
+    ? renderReminder({
+        show,
+        stage: 'd7',
+        unsubscribeUrl: 'https://thebandproject.live/unsubscribe?e=preview%40example.com&t=preview-token',
+      })
+    : null
 
   const rendered = [
     ['invitation', invite.html],
     ['confirmation', confirmation.html],
     ['welcome', welcome.html],
     ['newsletter', newsletter.html],
+    ...(reminder ? [['reminder', reminder.html] as const] : []),
   ] as const
 
   const broken = `<table><tr>

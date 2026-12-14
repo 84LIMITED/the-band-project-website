@@ -210,6 +210,14 @@ function isoWithOffset(dateStr: string, hhmm: string): string {
   return `${dateStr}T${hhmm}:00${sign}${offsetHours}:${offsetMinutes}`
 }
 
+/** True once the show's New York start time is in the past. With no clock, the calendar day has ended. */
+export function showStartHasPassed(show: { date: string; time?: string }, now = new Date()): boolean {
+  if (!hasValidShowDate(show)) return true
+  const parsed = parseTimeRange(show.time)
+  if (!parsed) return now.getTime() >= zonedLocalToUtc(nextDate(show.date), '00:00').getTime()
+  return now.getTime() >= zonedLocalToUtc(show.date, parsed.start).getTime()
+}
+
 /** Local start and end with the America/New_York offset, for Event JSON-LD. */
 export function showEventIsoRange(show: CalendarShow): { startDate: string; endDate: string } | null {
   const range = resolveRange(show)

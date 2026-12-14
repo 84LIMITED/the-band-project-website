@@ -38,6 +38,8 @@ export interface Subscriber {
   /** `guests`, `wix`, or `other` on imported rows. */
   importGroup?: string
   lastIssueSent?: string
+  /** Every issue id this address has been sent, including reminders. */
+  issuesSent?: string[]
 }
 
 export const CONFIRM_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -405,22 +407,46 @@ export async function listActive(): Promise<Subscriber[]> {
   return items
 }
 
+export function receivedIssueIds(subscriber: Pick<Subscriber, 'lastIssueSent' | 'issuesSent'>): string[] {
+  const ids = new Set<string>()
+  if (subscriber.lastIssueSent) ids.add(subscriber.lastIssueSent)
+  const extra = subscriber.issuesSent as unknown
+  if (extra instanceof Set) {
+    for (const value of extra) if (typeof value === 'string' && value) ids.add(value)
+  } else if (Array.isArray(extra)) {
+    for (const value of extra) if (typeof value === 'string' && value) ids.add(value)
+  }
+  return [...ids]
+}
+
+export function alreadyReceived(subscriber: Pick<Subscriber, 'lastIssueSent' | 'issuesSent'>, issueId: string): boolean {
+  return receivedIssueIds(subscriber).includes(issueId)
+}
+
 export async function markSent(email: string, issueId: string): Promise<void> {
   const table = subscribersTable()
   if (!table) {
     await withLocal((store) => {
       const item = store.subscribers.find((entry) => entry.email === email)
-      if (item) item.lastIssueSent = issueId
+      if (!item) return
+      const ids = new Set(receivedIssueIds(item))
+      ids.add(issueId)
+      item.lastIssueSent = issueId
+      item.issuesSent = [...ids]
     })
     return
   }
+
+  const current = await db().send(new GetCommand({ TableName: table, Key: { email } }))
+  const ids = new Set(receivedIssueIds((current.Item as Subscriber | undefined) ?? { lastIssueSent: undefined }))
+  ids.add(issueId)
   await db().send(
     new UpdateCommand({
       TableName: table,
       Key: { email },
-      UpdateExpression: 'SET lastIssueSent = :id',
+      UpdateExpression: 'SET lastIssueSent = :id, issuesSent = :ids',
       ConditionExpression: 'attribute_exists(email)',
-      ExpressionAttributeValues: { ':id': issueId },
+      ExpressionAttributeValues: { ':id': issueId, ':ids': new Set(ids) },
     })
   )
 }
